@@ -1,0 +1,32 @@
+{
+  "n_use": 2387,
+  "mi": 0.085,
+  "normalized_mi": 0.066,
+  "mi_null_mean": 0.0125,
+  "p_value": 0.005,
+  "effects": {
+    "eat": {
+      "n": 1008,
+      "dominant_code": 9,
+      "purity": 0.21
+    },
+    "open": {
+      "n": 548,
+      "dominant_code": 9,
+      "purity": 0.173
+    },
+    "attack": {
+      "n": 554,
+      "dominant_code": 9,
+      "purity": 0.182
+    },
+    "loot": {
+      "n": 277,
+      "dominant_code": 9,
+      "purity": 0.166
+    }
+  },
+  "distinct_dominant_codes": 1,
+  "n_effects": 4,
+  "verdict": "NO emergence: latent codes do not separate `use` by context above the shuffle null (nMI 0.07, p=0.005). The bottleneck isn't discovering context-dependent meaning here."
+}

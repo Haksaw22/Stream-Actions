@@ -1,0 +1,31 @@
+[d3] single_factored seed 0 h96 steps8000: collecting ...
+  d3[single_factored] it 1000/8000 mse 0.0079
+  d3[single_factored] it 2000/8000 mse 0.0033
+  d3[single_factored] it 3000/8000 mse 0.0020
+  d3[single_factored] it 4000/8000 mse 0.0012
+  d3[single_factored] it 5000/8000 mse 0.0009
+  d3[single_factored] it 6000/8000 mse 0.0006
+  d3[single_factored] it 7000/8000 mse 0.0005
+  d3[single_factored] it 8000/8000 mse 0.0009
+[d3] DONE single_factored s0: seen 0.702 HELD 0.674 cross [0.987, 0.988, 0.99] (n_held 86) (1640.5s)
+[d3] single_factored seed 1 h96 steps8000: collecting ...
+  d3[single_factored] it 1000/8000 mse 0.0053
+  d3[single_factored] it 2000/8000 mse 0.0028
+  d3[single_factored] it 3000/8000 mse 0.0016
+  d3[single_factored] it 4000/8000 mse 0.0008
+  d3[single_factored] it 5000/8000 mse 0.0006
+  d3[single_factored] it 6000/8000 mse 0.0005
+  d3[single_factored] it 7000/8000 mse 0.0004
+  d3[single_factored] it 8000/8000 mse 0.0003
+[d3] DONE single_factored s1: seen 0.576 HELD 0.468 cross [0.986, 0.987, 0.956] (n_held 79) (1738.5s)
+[d3] single_factored seed 2 h96 steps8000: collecting ...
+  d3[single_factored] it 1000/8000 mse 0.0085
+  d3[single_factored] it 2000/8000 mse 0.0036
+  d3[single_factored] it 3000/8000 mse 0.0021
+  d3[single_factored] it 4000/8000 mse 0.0011
+  d3[single_factored] it 5000/8000 mse 0.0010
+  d3[single_factored] it 6000/8000 mse 0.0006
+  d3[single_factored] it 7000/8000 mse 0.0005
+  d3[single_factored] it 8000/8000 mse 0.0004
+[d3] DONE single_factored s2: seen 0.619 HELD 0.558 cross [0.979, 0.983, 0.973] (n_held 86) (1664.3s)
+[d3] ALL COMBOS IN ARGLIST COMPLETE

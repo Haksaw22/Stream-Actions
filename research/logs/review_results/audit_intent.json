@@ -1,0 +1,220 @@
+{
+ "verdicts": [
+  {
+   "claim": "Pillar 1: 'Use a pretrained LLM as the base' — the program tested this",
+   "verdict": "REFUTED",
+   "evidence": "No experiment ever used a full pretrained LLM (weights + embeddings + tokenizer) as the base. The validated core (items 6,7,9,11,12) runs on from-scratch GRUs (proto/recurrent_probe.py:55 hidden=64; proto/disentangle.py:31 hidden=96) and a from-scratch 2-layer TransformerEncoder (proto/substrate_probe.py:33, d=96) — zero pretrained content. The two LLM-touching experiments each used a crippled half: item 2 (Crafter gate) loaded GPT-2 BLOCKS but never word embeddings (HANDOVER.md:91-96 admits it 'tested the weakest, wrong form of transfer'; vlm/model.py:216-220 _copy_gpt2_blocks never copies wte/wpe); items 4-5 used PCA-reduced GPT-2 word vectors as init in a tiny scratch model. The conjunction the design notes proposed (pretrained dynamics + word-anchored action tokens + language context) was never run. The only real-Minecraft training used init='scratch' (HANDOVER.md:204 'Arm A scratch loss 13.9→5.68'; minecraft/MC0_RUNBOOK.md:122; MCConfig default 'scratch' at substrate.py:38). The thesis quietly drifted from 'pretrained LLM as the base' ([design notes]:4, :140 'sequence dynamical prior') to 'LLM-STYLE sequence substrate trained from scratch' (HANDOVER.md:10).",
+   "refs": [
+    "[design notes]:4",
+    "[design notes]:140-145",
+    "HANDOVER.md:91-96",
+    "HANDOVER.md:204",
+    "proto/recurrent_probe.py:55-60",
+    "proto/disentangle.py:31-40",
+    "proto/substrate_probe.py:33-42",
+    "vlm/model.py:216-220",
+    "minecraft/substrate.py:38",
+    "minecraft/MC0_RUNBOOK.md:122"
+   ]
+  },
+  {
+   "claim": "Pillar 2: 'Highly descriptive, scaffolded information to begin with ... released after' — tested as the design notes meant it (language descriptions consumed during training, faded)",
+   "verdict": "REFUTED",
+   "evidence": "The design notes' scaffold is explicitly linguistic: 'action-word correspondences ... item names, surrounding descriptions, before removing a lot/all those initial helpers' ([design notes]:752); the agreed curriculum fades LABELS like 'apple/edible/eat/hunger decreases' ([design notes]:1169-1180, 1499-1572). What was built instead: (a) a NUMERIC privileged-state vector (xpos/yaw/inventory counts, env_spec.py:29) zeroed by a fade_fraction flag (minecraft/dataset.py:91-99) — no language anywhere in the MC pipeline (grep: no captions/descriptions); (b) static word-EMBEDDING initialization of action tokens (run_anchor.py) — a one-time init, not consumed-then-released information. Critically, NEITHER proxy was ever run as a fade experiment: fade_fraction defaults to 0.0, no item in HANDOVER §2 (items 1-12) reports any scaffold-fade result, and the faithful instantiation proto/run_envaxis.py is marked 'DRAFT, DEFERRED' (HANDOVER.md:317). The signature mechanism has ZERO recorded experimental results in any form.",
+   "refs": [
+    "[design notes]:752",
+    "[design notes]:1169-1180",
+    "[design notes]:1551-1562",
+    "minecraft/dataset.py:91-99",
+    "minecraft/env_spec.py:29",
+    "HANDOVER.md:317",
+    "proto/run_envaxis.py:1-30"
+   ]
+  },
+  {
+   "claim": "Pillar 3: 'Actions become their own type of token, initially scaffolded near their original word with an environmental/action-style axis leaning' — tested",
+   "verdict": "PARTIAL",
+   "evidence": "The word-proximate-init half WAS tested and is the program's only positive transfer signal: items 4-5 (proto/run_anchor.py, run_discriminate.py) init action/object tokens AT GPT-2 word embeddings, raising analogy generalization 0.73→0.93-0.97 — but the discriminating control (shuffled assignment 0.88 vs correct 0.96, within noise; HANDOVER.md:130-134, §8) showed it is a generic structured prior, not word semantics. However: (a) the 'env/action-axis leaning' + fade half is exactly run_envaxis.py — drafted, never run; (b) it was tested only in a tiny from-scratch toy, never atop a pretrained LLM whose geometry the tokens would lean against; (c) in the MC substrate the mechanism is designed (Arm A word|action-axis split, build-plan 2.3) but the 'migrating word-parts' machinery is explicitly DISABLED because past actions are never fed back as input tokens (minecraft/heads.py:7-9). So the token-type design exists, the init effect is real-but-generic, and the axis+fade dynamics remain untested.",
+   "refs": [
+    "HANDOVER.md:118-134",
+    "HANDOVER.md:407-433",
+    "proto/run_anchor.py:40-43",
+    "minecraft/heads.py:4-9",
+    "minecraft-build-plan.md:200-227",
+    "proto/run_envaxis.py:1-30"
+   ]
+  },
+  {
+   "claim": "The earlier pass's claim: 'env-axis scaffold-fade stays deferred (item 3 refuted its premise)' — the deferral logic is sound",
+   "verdict": "REFUTED",
+   "evidence": "The logic conflates two distinct questions. Item 3's confound (HANDOVER.md:98-116) refuted a claim about the LOCUS where analogy-meaning is measured (the contextual analogy was an obs-readout present in every token, not action-specific). The scaffold-fade is an INIT/CURRICULUM question: does starting near a word anchor with a fading scaffold help learning, and does competence persist after the fade? That question does not presuppose meaning permanently lives in the action token — and the project's OWN results prove it is well-posed regardless: items 4-5 show token-level init causally moves compositional generalization (0.73→0.93). Moreover the project's own 'key conceptual resolution' (HANDOVER.md:68-82) holds that the token is SUPPOSED to stay thin while meaning lives in the contextual hidden state — under that framing the right move was to re-pose the fade test against contextual/belief-state probes in the confound-free latentgrid/compgrid setting, not to declare the premise refuted. The defensible kernel: running run_envaxis.py AS DRAFTED (UseGrid + analogy_completion, the exact confounded instrument) would have produced uninterpretable numbers — deferring that specific instantiation was right; 'refuted its premise' is overreach that buried the mechanism the design notes named.",
+   "refs": [
+    "HANDOVER.md:262-263",
+    "HANDOVER.md:376-379",
+    "HANDOVER.md:98-116",
+    "HANDOVER.md:68-82",
+    "HANDOVER.md:118-126",
+    "proto/run_envaxis.py:1-30"
+   ]
+  },
+  {
+   "claim": "Core objective: 'integrated LLM behaviour in live and dynamical context ... with no particular objective, similarly to the open-endedness of LLMs' (living/freedom) — addressed",
+   "verdict": "CONFIRMED",
+   "evidence": "Confirmed UNTOUCHED, by an earlier working note's admission: 'The living / freedom goal is still ENTIRELY untouched — closed-loop rollouts, diversity/survival metrics (NOT task success), avoid-death-as-emergent' (HANDOVER.md:399-401). Everything trained anywhere is offline behavior cloning (toys: forward-model/BC on scripted policies; MC: pure cross-entropy BC on contractor data, train_mc.py:91); no closed-loop rollout has ever run (live env blocked on Docker/sudo, HANDOVER.md:30-31); no entropy/diversity/viable-manifold measure exists outside plan text (build-plan evaluate.py port row). The continuity desiderata (continuous viable subset, no catastrophic jumps, loop-escape via expected-vs-actual displacement, [design notes]:405-408, 750, 1206) were never operationalized — no continuity loss, no behavioral-distribution sampling, no homeostatic/empowerment signal anywhere in code.",
+   "refs": [
+    "HANDOVER.md:399-401",
+    "minecraft/train_mc.py:89-99",
+    "[design notes]:405-408",
+    "[design notes]:746-752",
+    "[design notes]:1204-1206",
+    "minecraft-build-plan.md:279"
+   ]
+  },
+  {
+   "claim": "Chat-as-action (action type = chat 'spoken tokens', agent understands that context) — present anywhere in the program",
+   "verdict": "CONFIRMED",
+   "evidence": "Confirmed ABSENT. Grep for chat/speak/spoken/talk/dialogue across all .py/.md files returns nothing relevant; [design notes] itself never mentions chat (this is a NEW requirement from the author's latest notes, so it was not 'silently dropped' — but it is structurally foreclosed by a locked decision). The adopted VPT action contract is hard-coded to 8641 button combinations (hotbar/fore_back/left_right/sprint_sneak/use/drop/attack/jump/camera-meta + inventory) + 121 camera bins (minecraft/env_spec.py:34-49) with NO chat/typing channel, and HANDOVER §5 locks 'Action basis = thin human-style primitives (VPT factored keyboard+mouse)'. Ironically, chat-as-action is the one action type where a pretrained LLM-as-base would be natively load-bearing — emitting language tokens IS its pretraining distribution — making this gap doubly relevant to pillar 1.",
+   "refs": [
+    "minecraft/env_spec.py:34-49",
+    "HANDOVER.md:355-356",
+    "minecraft-build-plan.md:91-104"
+   ]
+  },
+  {
+   "claim": "Q2 (streaming: predict future env states over a horizon / exist in latent state / mix action+env context smoothly; Design 2/3 decision) — addressed",
+   "verdict": "PARTIAL",
+   "evidence": "The Design-2/3 vs Design-1 decision IS made and well-reasoned: 'Substrate = Design-2/3 (compressed recurrent/latent backbone + LLM as a short emission head), NOT Design-1 (Gato-style growing token stream — fails the long-horizon context wall)' (HANDOVER.md:357-359; research-findings.md §3.1-3.2; build-plan §2.1-2.2 specifies chunking + RTC + slow-LLM/fast-controller). And 'exist purely in latent state' is partially realized: MCRecurrentSubstrate carries a GRU state injected as a token each step (minecraft/recurrent.py:54-66). But the actual streaming machinery is unimplemented: no chunked emission, no RTC, no slow/fast split (substrate.py:1-4 lists them as 'subsequent MC-1 steps'); no cross-window state threading — every 16-step window starts from a ZEROED state, so the indefinite-horizon property is currently nominal (recurrent.py:9-14 cost note); no future-env-state prediction at MC scale (the forward models predicting outcomes exist only in the toys); and previous actions are not fed back as inputs (heads.py:7-9). 'Mix action and env context smoothly' = a per-frame token concat, with no designed answer to interleaving rates.",
+   "refs": [
+    "HANDOVER.md:357-359",
+    "research-findings.md:74-89",
+    "minecraft-build-plan.md:139-198",
+    "minecraft/recurrent.py:1-14",
+    "minecraft/recurrent.py:54-78",
+    "minecraft/substrate.py:1-12",
+    "minecraft/heads.py:7-9"
+   ]
+  },
+  {
+   "claim": "Q1 (can an LLM describe frames/sequences — an underlying projection of LLM information enabling innate multimodal integration) — the program produced evidence on this",
+   "verdict": "UNCERTAIN",
+   "evidence": "Never tested directly: no captioning, no frame-description, no VLM, no probe of whether LLM-internal structure supports visual/state integration. The PerceptionProjector maps CNN features into 'the LLM word-embedding space' (projector.py:1-7) but with a scratch-init backbone that phrase is aspirational — 768 dims of nothing pretrained. The program's INDIRECT evidence leans negative (item 2: GPT-2 block init no advantage on Crafter; items 4-5: word-vector anchoring = generic structured prior; HANDOVER.md:53-56 declares 'LLM word-geometry → action meaning: REJECTED') — but those verdicts rest on the weak instantiations documented above, so the Q1 hypothesis is strictly UNTESTED rather than refuted. The original design notes flagged this exact risk ([design notes]:54-62: the 'LLM already contains in-game behavior' assumption is the risky one) and proposed alignment-first training (caption FOVs, [design notes]:89) — never attempted.",
+   "refs": [
+    "minecraft/projector.py:1-7",
+    "HANDOVER.md:53-56",
+    "HANDOVER.md:91-96",
+    "[design notes]:54-62",
+    "[design notes]:89"
+   ]
+  },
+  {
+   "claim": "The central emergence bet ('a thin action primitive's meaning emerges from inferred context and composes') was faithfully and rigorously tested",
+   "verdict": "PARTIAL",
+   "evidence": "The MECHANISM was tested with genuine rigor and the work is the program's best science: item 6 (latentgrid: hidden per-episode mode provably absent from obs, mode decode 0.998 after evidence vs 0.235 before, obs-only 0.228, ablation collapses to chance) is a clean confound-free pass; items 7,9,11,12 honestly chart that behavior does NOT compose for free and that composition requires separate recurrent slots + a per-factor readout (0.14→0.56 discovered→0.87 imposed), with matched-capacity controls. The adversarial discipline (overturning item 3, catching the run_anchor scale confound) is real. BUT the alignment caveat is substantive: all of this validates a generic claim about belief-state architectures in 64-96-unit from-scratch GRUs — it neither uses nor supports the LLM-substrate premise. HANDOVER's framing that item 11 'rescues king−man+woman=queen for actions' (HANDOVER.md:228) connects rhetorically to the design notes' word-embedding analogy ([design notes]:405) while the result has no contact with word embeddings, LLMs, or language at all (cf. the author's own internal note: the clean additive analogy is a static-embedding artifact).",
+   "refs": [
+    "HANDOVER.md:136-152",
+    "HANDOVER.md:211-241",
+    "[design notes]:405",
+    "proto/recurrent_probe.py:1-21",
+    "proto/disentangle.py:1-20"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "The strong form of the transfer hypothesis was never tested; 'REJECTED' verdicts rest on crippled instantiations",
+   "severity": "critical",
+   "detail": "HANDOVER.md:53-56 declares 'LLM word-geometry → action meaning: REJECTED', but no experiment ever instantiated the original proposal: a full pretrained LLM (transformer dynamics + word embeddings together) receiving descriptive language context, with action tokens anchored near words. Item 2 loaded blocks WITHOUT embeddings (self-described 'weakest, wrong form', HANDOVER.md:95-96; vlm/model.py:216-220 confirms _copy_gpt2_blocks never touches wte/wpe). Items 4-5 loaded PCA-128 embeddings WITHOUT any pretrained dynamics, inside a tiny scratch toy. The conjunction — where the original bet actually lives ([design notes]:7: 'LLMs may inherently carry natural forms of visual ingame character behaviours ... relying on transformation/projection into the LLM embedding space') — was never run. The only real-Minecraft training used init='scratch' (HANDOVER.md:204, MC0_RUNBOOK.md:122). The honest status of pillar 1 is UNTESTED-in-strong-form, not rejected; the program should either run the conjunction (GPT-2/small-LLM init + word-anchored action tokens + language-described state, even on a toy) or explicitly re-scope the thesis with the author's consent.",
+   "refs": [
+    "HANDOVER.md:53-56",
+    "HANDOVER.md:91-96",
+    "HANDOVER.md:204",
+    "vlm/model.py:216-220",
+    "minecraft/MC0_RUNBOOK.md:122",
+    "[design notes]:7"
+   ]
+  },
+  {
+   "title": "Scaffold-then-fade — the design's signature mechanism — has zero recorded experiments in any form, and 'descriptive information' was silently reinterpreted as numeric features",
+   "severity": "high",
+   "detail": "The design notes asked for highly descriptive scaffolded information (language: action-word correspondences, item names, surrounding descriptions; [design notes]:752, curriculum at 1169-1180/1499-1572) consumed early and released later. The program substituted (a) a numeric privileged-state vector with a zero-out fade flag (minecraft/dataset.py:91-99) — never exercised: fade_fraction=0.0 in every recorded run, no fade experiment in items 1-12; and (b) one-time word-embedding initialization (items 4-5) — init, not faded information. The faithful test (proto/run_envaxis.py) exists as an unrun draft. Net: a core pillar listed in HANDOVER's own 'non-negotiables' ('scaffold-then-fade — privileged grounding early, removed later', HANDOVER.md:64-66) and 'Key decisions' (HANDOVER.md:361) has never produced a single number. A language-scaffold variant (captions/state-descriptions as context tokens, faded) has additionally never even been designed, despite being the reading most compatible with using a pretrained LLM.",
+   "refs": [
+    "[design notes]:752",
+    "[design notes]:1169-1180",
+    "minecraft/dataset.py:91-99",
+    "HANDOVER.md:64-66",
+    "HANDOVER.md:361",
+    "proto/run_envaxis.py"
+   ]
+  },
+  {
+   "title": "The env-axis fade deferral conflates the locus-of-meaning question with the init/curriculum question",
+   "severity": "high",
+   "detail": "'env-axis scaffold-fade stays deferred (item 3 refuted its premise)' (HANDOVER.md:262-263, 376-379) is unsound as stated. Item 3's confound concerned WHERE analogy-meaning is measurable (obs-readout vs action token). The fade question is whether a fading word-anchor scaffold helps learning and whether competence survives the fade — well-posed under the project's own two-layer resolution (thin token + contextual meaning, HANDOVER.md:68-82), and already evidenced as causally relevant by items 4-5 (token init moves generalization 0.73→0.93). What item 3 actually invalidated was the specific MEASUREMENT instrument in the run_envaxis draft (UseGrid analogy_completion). The correct action was to re-pose the fade test in the confound-free latentgrid/compgrid regime with belief-state probes; instead the mechanism was shelved indefinitely behind a precondition ('demonstrate the action-token locus first') that the project's own framing says should never hold.",
+   "refs": [
+    "HANDOVER.md:262-263",
+    "HANDOVER.md:376-379",
+    "HANDOVER.md:68-82",
+    "HANDOVER.md:118-126"
+   ]
+  },
+  {
+   "title": "The 'living / open-ended / no objective' core objective is entirely untouched and the program's metrics have drifted task-ward",
+   "severity": "high",
+   "detail": "Acknowledged verbatim at HANDOVER.md:399-401 but worth elevating: the stated CORE OBJECTIVE (open-ended LLM-like behaviour, no particular objective) has received no experiment, no metric, no closed-loop rollout in ~12 result items. Everything is offline BC with cross-entropy (train_mc.py:91); the headline numbers are held-out composition accuracies — exactly the 'task success' framing the design notes rejected ([design notes]:408: 'the goal isn't control... it's much more reflective of the freedom an LLM emits'; [design notes]:1202: success = behaviour remains 'semantically coherent, grounded, continuous, and generalizable'). None of the continuity/freedom machinery the dialogue specified exists: no continuous viable-subset sampling, no entropy preservation, no expected-vs-actual displacement loop-escape ([design notes]:750, 1206, 1574-1619). Partial mitigation: it is genuinely blocked on the live env (Docker/sudo), and diversity metrics exist as a plan (build-plan evaluate.py row) — but nothing prevented designing/piloting freedom metrics in the toys, where rollouts are cheap.",
+   "refs": [
+    "HANDOVER.md:399-401",
+    "[design notes]:408",
+    "[design notes]:746-750",
+    "[design notes]:1202",
+    "[design notes]:1574-1619",
+    "minecraft/train_mc.py:89-99"
+   ]
+  },
+  {
+   "title": "Chat-as-action is structurally excluded by the locked VPT action contract",
+   "severity": "medium",
+   "detail": "The new framing (chat = a 4th action type of 'spoken tokens' whose context the agent must understand) cannot be expressed in the adopted action space: minecraft/env_spec.py:34-49 hard-codes 8641 button combos + 121 camera bins with no chat/typing channel, and HANDOVER.md:355-356 locks 'thin human-style primitives (VPT factored keyboard+mouse)'. This was not a silent drop (chat appears nowhere in [design notes]), but it is now a first-class requirement and is also the single action type where 'pretrained LLM as the base' is natively load-bearing — language emission IS the LLM's home distribution, and chat would give the substrate a behaviour channel that is open-ended by construction. Supporting it requires extending the action contract and the think/fire gate design (heads.py:14-18 notes the gate is deferred to chunked emission) so that 'speak' is a continuation mode alongside motor primitives.",
+   "refs": [
+    "minecraft/env_spec.py:34-49",
+    "HANDOVER.md:355-356",
+    "minecraft/heads.py:14-18"
+   ]
+  },
+  {
+   "title": "Streaming/horizon design (Q2) is decided on paper but the load-bearing machinery is unbuilt, and the current code quietly lacks the properties claimed",
+   "severity": "medium",
+   "detail": "Design-2/3 was chosen for the right reasons (context wall; research-findings.md §3, build-plan §2.1-2.2). But in code: (a) no cross-window state threading — every training window starts from a ZEROED recurrent state, so effective memory horizon is context_len=16 frames (~0.8 s at 20 Hz), documented only in a docstring (recurrent.py:9-14); (b) no chunked emission, no RTC, no slow-LLM/fast-controller split (substrate.py:1-4 defers them); (c) no future-state prediction / world-model head at MC scale, despite the dialogue's emphasis on expectation ('expected ΔD vs actual ΔD', [design notes]:1607) — the toys' forward models are one-step; (d) previous actions are never inputs, which both breaks the autoregressive-behaviour-stream framing (the substrate predicts actions from obs only, closer to a per-frame policy than a sequence prior) and disables the planned word-part migration analysis (heads.py:7-9). Q2 (predict over a horizon? pure latent? smooth mixing?) therefore remains a genuinely open design question, not an answered one.",
+   "refs": [
+    "minecraft/recurrent.py:1-14",
+    "minecraft/substrate.py:1-12",
+    "minecraft/heads.py:7-9",
+    "[design notes]:1238-1247",
+    "[design notes]:1607",
+    "minecraft-build-plan.md:174-198"
+   ]
+  },
+  {
+   "title": "The headline composition result is substrate-agnostic architecture science whose framing oversells continuity with the original thesis",
+   "severity": "medium",
+   "detail": "Items 11-12 (separate recurrent slots + per-factor readout recover held-out composition 0.14→0.56/0.87) are solid, well-controlled findings — but they are facts about modular GRU belief states in a 2-factor gridworld, with no contact with LLMs, word geometry, language, or pretraining. HANDOVER frames item 11 as 'rescues king−man+woman=queen for actions in a precise, mechanistic form' (HANDOVER.md:228) — the original analogy ([design notes]:405) was about action meaning living in an LLM-derived embedding geometry; the rescue happens in a space with no words. The convergent next step (port slots into minecraft/recurrent.py, HANDOVER.md:387-393) doubles down on the architecture thread while leaving every LLM-specific pillar (pretrained base, language scaffold, word-anchored tokens) outside the critical path. This is defensible science but should be presented as a fork from the thesis, not its vindication.",
+   "refs": [
+    "HANDOVER.md:211-241",
+    "HANDOVER.md:228",
+    "HANDOVER.md:387-393",
+    "[design notes]:405"
+   ]
+  },
+  {
+   "title": "Credit where due: the adversarial-verification discipline is real, and the emergence mechanism test is faithful to one pillar",
+   "severity": "low",
+   "detail": "The program self-overturned its own headline (item 3 confound, found via run_control.py), flagged the scale confound in its own positive result (item 4 caveats), retired an uninterpretable metric (word_align), and fixed two P0 bugs that would have invalidated Arm-B comparisons (HANDOVER.md:172-180). Item 6's partial-observability design (mode provably absent from obs; ablation control) is a genuinely faithful operationalization of the design notes' 'meaning of an action is inseparable from the state ... inferred context' idea ([design notes]:441-444) in the one regime where it is testable without confound. The misalignments above are about scope drift and substitution of proxies, not about sloppy positive claims — the numbers that exist are trustworthy.",
+   "refs": [
+    "HANDOVER.md:98-116",
+    "HANDOVER.md:136-152",
+    "HANDOVER.md:172-180",
+    "[design notes]:441-444"
+   ]
+  }
+ ],
+ "notes": "Overall alignment picture: of the three verbatim pillars, pillar 1 (pretrained LLM as base) has drifted to 'LLM-style substrate from scratch' with the strong form never tested; pillar 2 (descriptive scaffold, then released) was substituted with weaker proxies (numeric privileged features + static embedding init) and has zero recorded fade experiments; pillar 3 (action tokens scaffolded near words with an env axis) is half-tested (init half: yes, generic-prior verdict; axis+fade half: drafted, deferred on conflated logic). The core objective (living/open-ended/no-objective) and the new requirements (chat-as-action, Q1 innate multimodal projection, Q2 streaming machinery) are untouched or design-only. What IS validated — thin primitive × inferred context = meaning (item 6), composition iff modular belief + per-factor readout (items 11-12) — is rigorous but substrate-agnostic: it would be equally true of any RNN and neither uses nor supports the LLM premise. Recommended re-alignment moves, in order of leverage: (1) run the never-run conjunction once (small pretrained LM + word-anchored action tokens + language-described state on a latentgrid-class toy) before letting 'transfer REJECTED' stand; (2) resurrect scaffold-fade in the confound-free regime, including a language-caption scaffold variant; (3) extend the action contract with a chat/speak channel — it is the cheapest way to make the pretrained LLM load-bearing and directly serves the open-endedness objective; (4) pilot freedom/diversity metrics in the toys now rather than waiting on cluster admin. For sharpening the thesis (Q3): the honest current thesis is 'compositional, context-inferred action meaning is a property of modular belief-state structure; whether a pretrained LLM contributes anything beyond a structured init is untested in its strong form' — the author should decide whether to chase the LLM half or embrace the architecture half."
+}

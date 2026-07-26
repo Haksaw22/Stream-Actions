@@ -1,0 +1,31 @@
+{
+ "verdicts": [
+  {"claim": "Item 3 confound finding (run_control: obs/state tokens complete the use-analogy as well or better than the action token)", "verdict": "CONFIRMED",
+   "evidence": "Control is apples-to-apples with the headline: analogy_on is a faithful copy of substrate_probe.analogy_completion (same per-token whitening, same min_n=20 group means over identical (action,front) groups); all_token_h mirrors the forward pass; front-cell index matches the ego-view contract. Math: under rep=g(a)+f(c), uA+(rB-rA)=g(use)+f(cB) exactly and a pure-context token completes it exactly - so a 0.08-action-dependence token at 1.00 proves the metric cannot distinguish action algebra from a shared context offset. Also verified: headline measured in-distribution (run_gen trains and probes on same data) and context separation is by-construction (4 effects write 4 disjoint state dims). Independent reproduction 2026-06-10: action 0.700 / state 1.000 / front-cell 1.000 (act_dep 0.084) - exact. Caveats: control model is 300eps/2000steps vs headline 400/5000 (within-model comparison, valid); 'rep~g(a)+f(c)' is the parsimonious reading, not separately proven additivity.",
+   "refs": ["proto/run_control.py:38-103", "proto/substrate_probe.py:174-231", "proto/usegrid.py:103-117", "logs/repro_control.log"]},
+  {"claim": "Item 4 scale confound (random nn.Embedding norm ~5x PCA anchors, un-normalized pos_emb)", "verdict": "CONFIRMED",
+   "evidence": "Measured with the exact pipeline: d=128 anchors mean norm 1.99 vs random rows 11.58 (5.82x); d=100: 1.88 vs 10.11 (5.36x); pos_emb norm 11.14/9.70, never replaced or normalized; encoder is post-norm so input scale affects the first attention block.",
+   "refs": ["proto/run_anchor.py:37-69", "proto/substrate_probe.py:38-49"]},
+  {"claim": "Item 5 (gpt2 0.96 vs shuffled 0.88 'within noise'; GloVe correct; 'structured prior not semantics')", "verdict": "PARTIAL",
+   "evidence": "'Within noise' defensible (Welch t~0.9, p~0.44 at n=3; <=36 analogies per run). GloVe loading mechanically correct (all 10 words in-vocab; OOV fallback never fires). BUT: (1) the toy CANNOT detect semantics in principle - word->effect mapping arbitrary, 3 of 4 use-effects are dynamically identical counters on disjoint dims, env invariant under most permutations, expected semantic increment ~0 BY DESIGN; (2) GloVe-vs-GPT2 cross-source confounded (raw GloVe norm 5.64 vs centered-PCA gpt2 1.88 - 3x scale + preprocessing); only within-source contrasts clean; (3) shuffle controls retain correct mappings in 2/3 seeds (fixed points: seed0 keeps chest/left/right; seed1 keeps apple - the one distinctive item).",
+   "refs": ["proto/run_discriminate.py:31-72", "proto/usegrid.py:106-117", "HANDOVER.md:407-433"]},
+  {"claim": "word_align rightly deprecated", "verdict": "CONFIRMED",
+   "evidence": "Three independent reasons: null floor E|cos|=sqrt(2/(pi*d))=0.080 at d=100 (all reported values 0.04-0.09 at/below it); no cross-space map (raw cosine between hidden-state offsets and input PCA space with implicit identity map - any rotation reads ~0); instrument mismatch (analogy is whitened, word_align raw; abs() over 6 pairs biases up with huge variance). Note HANDOVER section 8's table still displays the column.",
+   "refs": ["proto/run_anchor.py:88-104", "HANDOVER.md:126-129"]}
+ ],
+ "major_findings": [
+  {"title": "The surviving 'structured prior raises generalization' positive is itself scale-confounded - no norm-matched random control exists, and analogy score is monotone in init norm", "severity": "high",
+   "detail": "Every 'structured' condition also has small norms (gpt2-PCA 1.9, glove 5.6) vs default nn.Embedding 10.1. Measured ordering monotone in norm: random@10.1->0.70; glove@5.6->0.82/0.84; gpt2@1.9->0.96/0.88. Scale alone (conditioning vs the norm-11 pos_emb, post-norm first block) could explain the entire effect. Until a norm-matched random arm runs, item 4 reads 'small-norm init beats torch-default init; structure-vs-scale unresolved'. RESOLUTION IN FLIGHT: proto/run_anchor_matched.py (2026-06-10) runs the 2x2 {random, random_matched, gpt2, gpt2_upscaled}."},
+  {"title": "Item 5's design cannot detect word semantics even in principle (negative unfalsifiable-by-design)", "severity": "medium",
+   "detail": "The discriminator presupposes a correct word assignment provides exploitable task structure; it does not (arbitrary mapping, near-symmetric effects). 'LLM word-geometry -> action meaning: REJECTED' (HANDOVER section 0) should read 'unsupported; untested in a semantics-sensitive setting'. Matters because Minecraft (eat/place/mine = genuine word concepts) IS such a setting."},
+  {"title": "GloVe-vs-GPT2 comparison cross-source confounded", "severity": "medium",
+   "detail": "Raw GloVe (no centering/PCA, norm 5.64) vs centered-PCA gpt2 (1.88): glove<gpt2 consistent with pure scale. Only within-source contrasts (correct vs shuffled) are clean - those show shuffled ~ correct, which stands."},
+  {"title": "Shuffled controls retain partial correct semantics in 2/3 seeds", "severity": "low",
+   "detail": "Independent small-N permutations have fixed points (enumerated). Biases the gpt2-vs-shuffled gap toward zero; derangement-enforced shuffles are a one-line fix for reruns."},
+  {"title": "run_control model is not the literal headline checkpoint", "severity": "low",
+   "detail": "300eps/2000steps vs 400/5000; within-model comparison is internally valid and the mechanism is config-independent."},
+  {"title": "HANDOVER's additive wording slightly outruns the control", "severity": "low",
+   "detail": "The control proves the METRIC is insensitive to action content (load-bearing, solid); 'the structure IS g(a)+f(c)' is parsimonious but not separately demonstrated (no additivity ANOVA)."}
+ ],
+ "notes": "Re-run of the audit killed by the 2026-06-10 connection outage. The project's self-corrections (item-3 confound, word_align deprecation) are genuine and well-executed; the residual weakness is in what SURVIVED them: the structured-prior positive is scale-confounded and the not-semantics negative comes from a toy structurally incapable of rewarding semantics."
+}

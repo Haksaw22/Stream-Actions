@@ -1,0 +1,162 @@
+{
+ "verdicts": [
+  {
+   "claim": "(a) v1 'dispositions SURFACE': frozen GPT-2 + caption-grounded projector; action = next-token prior over {left,right,forward,eat} after ' i should'; avoid-lava gap +0.147, eat gap +0.224, scratch flat",
+   "verdict": "PARTIAL",
+   "evidence": "The mechanism and numbers are real: code matches the description (C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge.py:110-122 action read; :169-192 sensibility probe) and logs/latent_merge_results/pt.json records lava_avoid_gap 0.147, eat_gap 0.224; sc.json -0.001/-0.006. But the probe is weak: it is computed on the SAME 300 demo episodes used to train the projector (run() at latent_merge.py:198-201 passes the identical `eps` to train_grounding and sensibility), on unmatched scene subsets with n_lava=28 and n_food_hungry=21 cells, no CI or significance test, single seed. The 'eat when hungry' attribution is not isolated (no P(eat|food&not-hungry) cell — the gap conflates food-ahead with hunger). Critically, session 9's own committed seed replications of the identical probe (logs/latent_merge_stream_results/pt_s1.json, pt_s2.json) show the lava-avoid gap FAILS to replicate (s0 +0.092, s1 -0.060, s2 -0.006) and the eat gap flips at s2 (-0.046); no writeup mentions this — REVIEW §6h cites only seed 0 as 'reproduces v1'. The scratch control is confounded: grounding convergence for scratch is never recorded in any JSON, and REVIEW §6i itself states scratch 'can't ground' (caption-CE ~5.5), so 'scratch flat' cannot separate 'no pretrained dispositions' from 'grounding never converged through a random frozen LM'. Behaviourally the gaps are inert: survival = random floor 20 (pt.json H1 failed), and the greedy run (pt_t0.0.json, act-ent 0.241, cov-ent 0.101) shows the probability shifts almost never flip the argmax.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge.py",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_results/pt.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_results/sc.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_results/pt_t0.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_s1.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_s2.json"
+   ]
+  },
+  {
+   "claim": "(b) Session-9 streaming de-induction result: with no-action-feedback + rep-penalty 1, pt/text survives median 30 (max 60), 'actually FORAGES', pretrained-specific (sc flat 20), perm p<0.001",
+   "verdict": "PARTIAL",
+   "evidence": "The committed numbers check out narrowly: pt_text_noaf_rep1.0.json = median 30, mean 32.4, IQM 29.47, H1 p=0.0002 (the floor p of the 5000-permutation test, living_metrics.py:169-179), and nearest scratch controls are flat (sc_text_noaf IQM 21.21 ns; sc_text_noaf_rep3.0 22.07 ns). But: (i) the positive cell was run at ONE seed (seed 0), 200 episodes; the 3-seed replications exist only for the all-floor base grid; there is NO sc_text_noaf_rep1.0.json — the exact-cell scratch control is missing. (ii) The floor is exact: hunger starts 20, -1/step, death at 0 (livinggrid.py:58,90,109) → 20 = never ate; USE gives +10 capped at 20 (livinggrid.py:106) → median 30 = exactly one fully-effective apple; random already eats by chance (mean 24.9), so the pt mean advantage is ~0.75 apples/episode; forager = 65 (cap). (iii) The positive needs the hand interventions: with action feedback it collapses to 20 (pt_text.json act-ent 0.034); noaf alone gives 25; noaf+rep{1,3,6} gives {30,27.5,25} — so it is not a single-cell knife-edge within the text-noaf branch (all 4 cells pass H1 at p=0.0002) but the headline 30 is the winner cell of a ~25-cell committed grid at one seed (winner's curse on effect size). (iv) Text mode is functionally a caption-prompting loop, PROVEN by the data: pt_text_pred_noaf_rep1.0.json has bit-identical rollout metrics to pt_text_noaf_rep1.0.json despite a completely different (disposition-inverted) projector — the learned merge contributes nothing at rollout (latent_merge_stream.py:267 admits 'No projector used at rollout in this mode'); with noaf the stream is captions+cues ONLY, so the celebrated cell has zero learned parameters and no action interleaving. The 'stream-vs-single +9.37' comparison is confounded: the 'single' arm is always the SOFT single-frame policy (run_arm latent_merge_stream.py:399-400); no text single-frame control exists, and the rep-penalty is itself an external memory — so the 'running latent / temporal integration' contribution is never isolated. (v) 'Actually FORAGES / navigates to food' rests on an uncommitted 5-episode eyeball dump (1/0/3/7/3 apples); 'max 60' contradicts the committed data (reached_max 3.5% = 7/200 episodes censored at the 65 cap). Also unremarked: sc_text_s2.json shows a scratch stream-vs-single gap of +0.54 at the same p=0.0002 — the test flags trivia at n=200.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_text_noaf_rep1.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_text_noaf.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_text_pred_noaf_rep1.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge_stream.py",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/livinggrid.py",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/sc_text_s2.json",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md"
+   ]
+  },
+  {
+   "claim": "(c) Predictive-grounding negative (soft stays 20 while text stays 30) and the conclusion 'the wall is the frozen action-read's text-nativeness'",
+   "verdict": "PARTIAL",
+   "evidence": "The negative itself is CONFIRMED from committed JSONs: pt_pred.json median 20 (act-ent 0.077), pt_pred_noaf_rep1.0.json median 20 / IQM 20.29, while pt_text_pred_noaf_rep1.0.json stays 30. But the DIAGNOSIS is under-determined and the writeup omits contrary committed evidence: predictive grounding INVERTED the disposition probe — pt_pred sensibility lava_avoid_gap = -0.498 (prefers walking into lava) and eat_gap = -0.109, versus +0.092/+0.398 under per-frame grounding — yet REVIEW §6i claims 'legibility intact' citing only the frame-CE (0.069, from uncommitted stdout). An equally supported diagnosis is that the combined objective broke the soft tokens' disposition alignment, not that the frozen action-read is inherently text-native. The supporting CE numbers (0.069, 5.0→0.32, scratch 5.5) exist nowhere in committed artifacts. Also, since text-mode rollouts ignore the projector entirely, 'text predictive stays 30' is vacuous — it is literally the same rollout as the non-predictive text run (bit-identical metrics), not an independent replication.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_pred.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_pred_noaf_rep1.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_text_pred_noaf_rep1.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md"
+   ]
+  },
+  {
+   "claim": "(d) Hygiene: the strong framings ('the strongest evidence yet for the project's actual thesis', 'genuine emergent foraging') are proportionate to the evidence",
+   "verdict": "REFUTED",
+   "evidence": "The framings are disproportionate. The result behind them is: median 30 vs never-eat floor 20 (~1 apple; ~0.75 apples above random's mean) on a 7x7 toy at a 65-step cap, one seed, hand-tuned decoding (noaf + rep-penalty grid-searched, best cell reported), with the thesis's distinctive components absent from the winning arm (no learned merge — projector provably unused; no action tokens in the stream; scaffold never released — English captions fed at every step forever; no Minecraft). 'Navigates to food' rests on an uncommitted 5-episode anecdote. Worse, the claims violate the project's OWN pre-registration committed the same week (STAGE2-PLAN.md, f9dc64e 2026-06-29): env ladder '(i) toy = harness/logic check only (done — no thesis claim)'; 'H1 (sanity only)... Near-guaranteed; demoted from a headline'; NOT-claims frozen incl. no 'emergent survival' from H1-vs-random ('strawman bar'); 'Power: ≥5 seeds/arm'; primary metric KM/log-rank under right-censoring not median/IQM permutation. Session 9's headline is precisely an H1-vs-random median/IQM result on the toy at 1 seed, elevated to 'exactly the project's thesis' (REVIEW §6h) and 'the strongest evidence yet for the project's actual thesis' ([internal note] line 73) and 'the text route already IS the project's thesis working' ([internal note]). Mitigations noted for fairness: caveat blocks do exist in §6h/§6i and the internal note (modest, only-text-works, 'bandaids', GPT-2-small, toy), negatives (v1 survival, v2, base grid, soft-merge, predictive) were reported honestly, and the pivot's intent traces to quoted author directives — the deviation is in claim inflation and silent abandonment of the pre-registered standards, not in hiding data.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/STAGE2-PLAN.md",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md",
+    "[internal note]"
+   ]
+  },
+  {
+   "claim": "(context) The sessions 8-9 pivot 'largely deviated from the initial intention and plan' (the author's suspicion)",
+   "verdict": "PARTIAL",
+   "evidence": "The pivot's INTENT (frozen pretrained LLM, dispositions drawn out, no reward/BC) is traceable to quoted author directives in commit messages (10a2632 'imagination completely up to the LLM'; 9a74924 session-8 redirection). But the celebrated RESULT deviates from all three original thesis elements: (1) pretrained base kept, but GPT-2-small on a toy grid, never Minecraft; (2) 'scaffold then release' — the release-capable soft-merge arm failed at the floor in every config, and the working arm feeds the English-caption scaffold at every step permanently, then is re-branded 'the WORKING instantiation of the thesis'; (3) 'actions become their own type of token' — nowhere: actions are frozen English word tokens read as next-token logits, and in the winning cell action tokens are not even fed back (noaf). 'Stream actions, not thoughts' survives only in the narrow sense that single action-words are emitted; the winning loop is a per-step English-narrative prompt ('[caption] i should' → word) — a micro prompting loop, not a merged-latent substrate.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge_stream.py",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "The session-9 headline positive contains no learned component: text mode provably bypasses the merge",
+   "severity": "critical",
+   "detail": "pt_text_pred_noaf_rep1.0.json and pt_text_noaf_rep1.0.json have bit-identical prior rollout metrics (median 30.0, mean 32.415, IQM 29.47, cov-ent 1.038...) despite entirely different projectors (sensibility +0.092/+0.398 vs -0.498/-0.109) — direct proof the rollout never touches the trained projector/grounding. Combined with --no-act-feedback, the celebrated cell is: hand-coded obs->English template (caption(), latent_merge.py:51-58) -> frozen GPT-2 -> 4 word logits -> argmax with a hand-tuned repetition penalty. Zero learned parameters, no action interleaving, no latent merge. The 'streamed obs/action<->frozen-LLM-latent hybrid' branding describes the arm that never left the floor (soft mode: best IQM 20.29 across all 10+ soft cells).",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_text_pred_noaf_rep1.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_text_noaf_rep1.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge_stream.py"
+   ]
+  },
+  {
+   "title": "Single-seed headline cell, missing exact scratch control, winner-cell effect size",
+   "severity": "high",
+   "detail": "The median-30 cell (pt/text/noaf/rep1) ran once at seed 0 (200 episodes). Seed replications (s1, s2) exist only for the all-floor base configs. sc_text_noaf_rep1.0 was never run — the exact-cell falsifier is bracketed by rep0/rep3 scratch runs instead. The 30 is the maximum over a ~25-cell committed grid (winner's curse); the qualitative positive is more robust (all 4 pt/text/noaf cells rep{0,1,3,6} pass H1 at the test's floor p=0.0002), but the headline number is the optimized cell. The same perm-test machinery also flags a trivial +0.54 IQM scratch effect at p=0.0002 (sc_text_s2.json stream_vs_single), which no writeup mentions.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_text_noaf_rep1.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/sc_text_s2.json"
+   ]
+  },
+  {
+   "title": "v1 'dispositions surface' gaps are seed-fragile; the failure is in committed data and unreported",
+   "severity": "high",
+   "detail": "The identical sensibility probe rerun at seeds 1 and 2 (committed in session 9: pt_s1.json, pt_s2.json) shows lava_avoid_gap -0.060 and -0.006 (vs +0.147/+0.092 at seed 0 — 1/3 seeds positive) and eat_gap -0.046 at seed 2 (2/3 seeds positive). REVIEW §6h states 'Single-frame disposition sensible (pt lava-avoid +0.092, eat +0.398...) — reproduces v1', citing only seed 0. Additionally the probe runs on the projector's own training episodes with n_lava=28 / n_food_hungry=21 and no significance test, and the 'eat when hungry' contrast never isolates hunger (no eat|food&not-hungry cell).",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_s1.json",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_s2.json",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge.py",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md"
+   ]
+  },
+  {
+   "title": "Same-week pre-registration (STAGE2-PLAN.md) silently abandoned by the pivot's claims",
+   "severity": "high",
+   "detail": "STAGE2-PLAN.md (committed f9dc64e, 2026-06-29 — two days before the headline) locks: toy = 'harness/logic check only... no thesis claim'; H1-vs-random 'demoted from a headline to a smoke test'; NOT-claim (2) 'no emergent survival from H1-vs-random (strawman bar)'; '≥5 seeds/arm'; primary metric = Kaplan-Meier + log-rank under right-censoring (permutation on median/IQM 'mishandles the cap'). The session-9 headline is an H1-vs-random IQM-permutation result on the toy at 1 seed with 3.5% censoring, framed as 'genuine emergent foraging... exactly the project's thesis' (REVIEW §6h) and 'the strongest evidence yet for the project's actual thesis' ([internal note]). The horizon was also lowered 200->65 (GPT-2 ctx budget), increasing censoring — opposite to the pre-registration's 'raise max_steps until the demonstrator does not saturate' (forager saturates: 79.5% reached-max).",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/STAGE2-PLAN.md",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md",
+    "[internal note]"
+   ]
+  },
+  {
+   "title": "The 'streaming/temporal integration' benefit is never isolated: no text single-frame control",
+   "severity": "medium",
+   "detail": "run_arm's 'single' arm is always the SOFT single-frame policy (SingleFramePolicy -> act_single -> projector; latent_merge_stream.py:399-400), so in text mode the reported stream-vs-single gap (+9.37 IQM, p=0.0002) conflates {text vs soft} with {stream vs memoryless}. A memoryless caption+cue+rep-penalty policy was never run, and the rep-penalty's decaying action counts are themselves a memory outside the LLM. The claim that the KV-cache 'running latent' integrates history usefully (navigate-to-food-seen-earlier) has no committed supporting evidence; the only committed navigation-relevant metrics are entropies.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge_stream.py"
+   ]
+  },
+  {
+   "title": "Effect-size reality: median 30 = one apple; 'forages/navigates' rests on an uncommitted 5-episode anecdote",
+   "severity": "medium",
+   "detail": "Hunger starts 20, -1/step, death at 0; USE adds +10 capped at 20 (livinggrid.py:58,90-109). Floor 20 = never ate; median 30 = exactly one fully-effective apple; random's mean 24.9 means random already eats ~0.5 apples by chance; pt mean 32.4 is ~0.75 apples above random; scripted forager = 65 (cap, 79.5% censored). The vivid claims ('actually FORAGES — navigates to food and eats 1/0/3/7/3 apples, died@26/20/44/60/43') come from a 5-episode dump that exists in no committed script or log; 'max 60' contradicts the committed run (7/200 episodes right-censored at 65). The induction-head probe numbers (P(forward) 0.000->0.918) are likewise uncommitted stdout.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/livinggrid.py",
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_text_noaf_rep1.0.json",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md"
+   ]
+  },
+  {
+   "title": "Scratch falsifier is confounded by grounding non-convergence, which is never persisted",
+   "severity": "medium",
+   "detail": "No JSON in latent_merge_results/ or latent_merge_stream_results/ records the final grounding caption-CE for either substrate. REVIEW §6i itself states scratch 'can't ground (5.5 — its random LM head can't decode captions)'. Therefore 'scratch flat' conflates 'no pretrained dispositions' with 'the projector cannot ground obs through a random frozen network at all' — the control invalidates the grounding stage, not just the disposition stage, weakening 'the disposition is the pretrained LLM's, not the projector's' (latent_merge.py:19-21). A scrambled-weights or permuted-caption control (as pre-registered for H4 in STAGE2-PLAN) was never run for the latent-merge program.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge.py",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md",
+    "C:/Users/<user>/Documents/Coding/VLM/STAGE2-PLAN.md"
+   ]
+  },
+  {
+   "title": "§6i 'legibility intact' contradicted by committed disposition inversion; 'text-nativeness wall' under-determined",
+   "severity": "medium",
+   "detail": "Predictive grounding flipped the pt sensibility probe to lava_avoid_gap -0.498 (prefers stepping into lava) and eat_gap -0.109 (pt_pred.json), yet §6i claims 'per-frame-CE 0.069 (legibility intact)' and diagnoses the soft-merge failure as the frozen action-read's text-nativeness. The committed data equally supports 'the combined objective destroyed the disposition alignment of the soft tokens'. The comparison anchor ('text predictive stays 30') is not an independent run — text mode ignores the projector, so it is the same rollout as the non-predictive text cell.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/logs/latent_merge_stream_results/pt_pred.json",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md"
+   ]
+  },
+  {
+   "title": "Original-thesis drift in the celebrated route",
+   "severity": "medium",
+   "detail": "Thesis element (2) 'scaffold then release': the release-capable soft-merge failed everywhere; the working route feeds the English-caption scaffold at every rollout step forever and was re-branded 'the WORKING instantiation of the thesis' (§6i) — an inversion of the release idea. Element (3) 'actions become their own type of token': absent across sessions 8-9 — actions are frozen English word tokens, and the winning cell drops even those from the stream (noaf). 'Stream actions, not thoughts': the winning loop is a per-step English scene-narrative prompt + ' i should' cue — a micro prompting loop emitting one action word; not a verbal planner with reasoning chains, but not a merged-latent substrate either. All of sessions 8-9 ran on the 7x7 LivingGrid toy; nothing touched Minecraft. Mitigation: the pivot's architectural direction itself is documented as author-directed (commits 10a2632, 9a74924), and negatives were reported honestly with caveat blocks.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge_stream.py",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md"
+   ]
+  },
+  {
+   "title": "Minor number/doc nits",
+   "severity": "low",
+   "detail": "livinggrid.py docstring says hunger starts 18 (line 12); code sets 20 (line 58) — the floor analysis depends on 20. §6h writes 'cov-ent 1.038 (approx forager 1.28/2.47)' — coverage entropy 1.04 is 42% of forager's 2.47, only action entropy is close. latent_merge.py:87 comments 'assert single-token so the logit read is clean' but no assert exists (ids[0] is taken silently). HANDOVER/internal notes 'max 60' understates the committed tail (7/200 censored at 65).",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/livinggrid.py",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/latent_merge.py",
+    "C:/Users/<user>/Documents/Coding/VLM/REVIEW-2026-06-10.md"
+   ]
+  }
+ ],
+ "notes": "Scope: read in full proto/latent_merge.py, latent_merge_wm.py, latent_merge_stream.py, living_eval.py, livinggrid.py, living_metrics.py (stat primitives), STAGE2-PLAN.md, REVIEW-2026-06-10.md §6h/§6i, HANDOVER.md top note, the internal note, all 31 committed JSONs across logs/latent_merge_results, logs/latent_merge_wm_results, logs/latent_merge_stream_results, and commits 7f7a480..20e3d9b. Overall picture: the code is clean, frozen-LM/falsifier mechanics are as described, KV-streaming was independently verified numerically per §6h, and all negatives were reported; the failures are epistemic — the one positive cell is a single-seed, hand-tuned, projector-free caption-prompting loop whose ~1-apple effect was promoted to 'the strongest evidence yet for the project's actual thesis' in direct violation of the project's own same-week pre-registration, while committed contrary evidence (seed-fragile sensibility gaps, inverted predictive-grounding dispositions, missing exact scratch control) went unmentioned. The most decisive single artifact is the bit-identical rollout metrics between pt_text_noaf_rep1.0.json and pt_text_pred_noaf_rep1.0.json, which proves the learned merge plays no role in the headline result. Not audited in depth: sessions 4-7 (outside task scope); the v2 WM 'judge endorses +1.88' number (stdout-only, uncommitted)."
+}

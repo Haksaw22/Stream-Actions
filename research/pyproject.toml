@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vlm"
+version = "0.1.0"
+description = "Pretrained-LLM-as-action-substrate research scaffold (Step 1: Crafter/DT falsifying experiment)"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "numpy>=1.24,<3",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+env = ["crafter>=1.8.3"]
+gpt2 = ["transformers>=4.40"]
+plot = ["matplotlib>=3.7"]
+log = ["wandb>=0.16"]
+
+[tool.setuptools]
+packages = ["vlm"]
+
+# Install editable so `import vlm` works anywhere:
+#   pip install -e .            (core)
+#   pip install -e ".[env,gpt2]"  (Crafter + GPT-2 init for Step 2)

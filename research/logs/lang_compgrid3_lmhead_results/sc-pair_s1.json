@@ -1,0 +1,44 @@
+{
+ "seen_joint": 0.0,
+ "held_joint": 0.0,
+ "held_fk": [
+  0.15,
+  0.0,
+  0.1
+ ],
+ "n_held": 20,
+ "n_seen": 17,
+ "chance_joint": 0.037,
+ "curve": [
+  {
+   "step": 300,
+   "seen_joint": 0.0,
+   "held_joint": 0.0
+  },
+  {
+   "step": 600,
+   "seen_joint": 0.0,
+   "held_joint": 0.0
+  },
+  {
+   "step": 900,
+   "seen_joint": 0.0,
+   "held_joint": 0.0
+  },
+  {
+   "step": 1200,
+   "seen_joint": 0.0,
+   "held_joint": 0.0
+  },
+  {
+   "step": 1500,
+   "seen_joint": 0.0,
+   "held_joint": 0.0
+  }
+ ],
+ "cell": "sc-pair",
+ "seed": 1,
+ "sub": "sc",
+ "heldset": "pair",
+ "wall_s": 476.7
+}

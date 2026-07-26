@@ -1,0 +1,19 @@
+[d3] single seed 0 h96: collecting ...
+  d3[single] it 1000/4000 mse 0.0012
+  d3[single] it 2000/4000 mse 0.0001
+  d3[single] it 3000/4000 mse 0.0002
+  d3[single] it 4000/4000 mse 0.0000
+[d3] DONE single s0: seen 0.968 HELD 0.826 cross [0.981, 0.994, 0.991] (n_held 86) (751.0s)
+[d3] single seed 1 h96: collecting ...
+  d3[single] it 1000/4000 mse 0.0012
+  d3[single] it 2000/4000 mse 0.0002
+  d3[single] it 3000/4000 mse 0.0000
+  d3[single] it 4000/4000 mse 0.0000
+[d3] DONE single s1: seen 0.935 HELD 0.873 cross [0.988, 0.996, 0.993] (n_held 79) (821.7s)
+[d3] single seed 2 h96: collecting ...
+  d3[single] it 1000/4000 mse 0.0014
+  d3[single] it 2000/4000 mse 0.0002
+  d3[single] it 3000/4000 mse 0.0001
+  d3[single] it 4000/4000 mse 0.0000
+[d3] DONE single s2: seen 0.964 HELD 0.965 cross [0.993, 0.99, 0.991] (n_held 86) (847.4s)
+[d3] ALL COMBOS IN ARGLIST COMPLETE

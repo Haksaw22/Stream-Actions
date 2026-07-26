@@ -1,0 +1,10 @@
+{
+ "mode": "slots_norouter",
+ "seed": 2,
+ "hidden": 96,
+ "seen_joint": 0.829,
+ "held_joint": 0.402,
+ "cross1": 0.817,
+ "cross2": 0.754,
+ "wall_s": 1018.8
+}

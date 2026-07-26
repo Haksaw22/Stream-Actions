@@ -1,0 +1,139 @@
+{
+ "verdicts": [
+  {
+   "claim": "The held-out Latin-square split is sound (6 seen / 3 held-out) and chance levels are factor 0.33 / joint 0.11",
+   "verdict": "PARTIAL",
+   "evidence": "Split itself is sound: DEFAULT_HELDOUT=[(0,2),(1,0),(2,1)] (compgrid.py:46) is a proper transversal — every f1 and f2 value appears in exactly 2 of the 6 seen combos, so every output channel is trained (verified by enumeration). 1/3 and 1/9=0.111 are the correct UNIFORM-guess nulls. BUT 0.11 is not the only relevant null: (a) for each f1 the held-out f2 partner is the unique value that NEVER co-occurs with it in training, so a head reproducing the training joint prior scores ~0 on held-out joint (this is why 'below chance' 0.048/0.075 scores occur — they signal prior-following, which the code's framing never states); (b) a model that nails one factor and guesses the other, or constantly predicts any single held-out combo, scores 0.333. The reported 0.229 is statistically indistinguishable from BOTH 0.111 and 0.333 (see statistics verdict). Also the held-out set is internally bijective (f2=(f1+2)%3), so within held-out episodes f1 and f2 are perfectly correlated; and only this ONE transversal was ever tested.",
+   "refs": [
+    "proto/compgrid.py:44-46",
+    "proto/comp_probe.py:160",
+    "proto/comp_probe.py:190",
+    "HANDOVER.md:160-170"
+   ]
+  },
+  {
+   "claim": "The 'first target-use, zero-shot' behavioral evaluation is leak-free (no target outcome seen before the measured prediction)",
+   "verdict": "CONFIRMED",
+   "evidence": "The mask (comp_probe.py:180-181) requires used==TARGET & n_tg==0 & n_c1>=1 & n_c2>=1. Prior-use counters are recorded BEFORE the step's own use is counted (compgrid.py:167-179: dict appended with n_prior_target=n_tg, counters incremented after). Model inputs at step t are the pre-action obs (compgrid.py:167 stores o['grid'] from before env.step) plus prev_action/prev_outcome from t-1, so the episode's first target outcome enters inputs only at t+1 — after the measured prediction. Held-out combos have zero training probability (env samples only from `allowed`, compgrid.py:62). Factor values exist ONLY in outcome vectors (compgrid.py:118-124); the obs encodes object types + time only (compgrid.py:91-94); the scripted policy and dynamics are factor-independent (compgrid.py:133-147), so no trajectory side-channel. The measure is the model's own argmax, no fitted probe (comp_probe.py:146-155). This part of the design genuinely passes a hostile reading.",
+   "refs": [
+    "proto/comp_probe.py:179-183",
+    "proto/comp_probe.py:146-155",
+    "proto/compgrid.py:62",
+    "proto/compgrid.py:91-94",
+    "proto/compgrid.py:118-126",
+    "proto/compgrid.py:133-147",
+    "proto/compgrid.py:159-180"
+   ]
+  },
+  {
+   "claim": "The obs-only control (0.32/0.31) is implemented so it genuinely cannot infer the factors",
+   "verdict": "CONFIRMED",
+   "evidence": "`of` is computed from grid+state only (comp_probe.py:75-78, obs_feat) and is captured BEFORE prev_action/prev_outcome are added (comp_probe.py:80-82: gin = of + prev_act_emb + prev_out_proj), so the probed representation contains zero history. Structurally the obs cannot carry factor info: factors touch nothing but outcome vectors, and trajectories are factor-independent (the combo draw at reset, compgrid.py:62, does not condition later RNG output on its value). Caveat (minor): the control probes the LEARNED encoder output rather than the raw grid — a weak instrument in general (an encoder may discard info that exists) — but here the absence is by construction, so the ≈chance result is over-determined rather than fragile. The probe uses an episode-level split (grouped_probe, recurrent_probe.py:33-52), the correct control against per-episode memorization.",
+   "refs": [
+    "proto/comp_probe.py:75-85",
+    "proto/comp_probe.py:176-177",
+    "proto/recurrent_probe.py:33-52",
+    "proto/compgrid.py:91-94"
+   ]
+  },
+  {
+   "claim": "The cross-decode (train decoder on seen, read held-out: 0.73/0.74) is computed without test leakage",
+   "verdict": "CONFIRMED",
+   "evidence": "cross_decode (comp_probe.py:31-47) fits a linear decoder on seen-combo test reps and evaluates argmax on held-out reps; normalization uses TRAIN statistics only (lines 37-38, unlike grouped_probe); fixed 400 epochs, no early stopping on test; masks applied symmetrically (comp_probe.py:170-174). No held-out rep influences fitting. Stronger: the measure is plausibly CONSERVATIVE — an f2-decoder that leans on entangled f1 content learns the seen-set conditional p(f2|f1), which for every f1 EXCLUDES the held-out partner, so entanglement is systematically anti-correlated with held-out truth (and vice versa). So 0.73/0.74 is, if anything, a lower bound on factor linearity — favorable to the 'representation partially composes' claim. Trivia: nc uses yte.max() (line 39) — harmless since all 3 classes appear on both sides. One scope caveat: the mask (n_cue>=1) includes steps AFTER a target use, where the joint outcome has been directly observed; this is fine for the factorization claim but means 0.73 is not specific to the pre-target decision points the behavioral measure uses.",
+   "refs": [
+    "proto/comp_probe.py:31-47",
+    "proto/comp_probe.py:168-174"
+   ]
+  },
+  {
+   "claim": "'f1/f2 errors anti-correlated -> head maps novel combos onto seen combos' is supported by code/diagnostics",
+   "verdict": "REFUTED",
+   "evidence": "No committed code computes an error correlation or a predicted-combo distribution, anywhere, at any commit. _diag_comp.py's own docstring claims it 'Prints ... the predicted-combo distribution' (line 3) but the script only prints per-factor and joint accuracies (lines 60-67); git log shows the file has exactly one commit (a7cfce9) and never contained that computation; grep for anti-correlation/Counter-over-predictions across the repo finds the claim only in HANDOVER.md prose (line 166-167). The claim is PLAUSIBLE — below-chance joint scores (linear 0.048) are the signature of predictions confined to the seen set (which yields joint exactly 0 on the disjoint held-out transversal), and one can weakly infer negative correlation if joint < f1acc*f2acc — but the specific statistic and the 'maps onto a seen combo sharing one factor' mechanism were never measured by any artifact in the repo. I wrote a temp script to compute it (predicted-combo distribution, fraction landing in seen set, phi(c1,c2), indep-expectation comparison) but it had not completed on the heavily loaded machine at finalization time.",
+   "refs": [
+    "proto/_diag_comp.py:1-13",
+    "proto/_diag_comp.py:55-67",
+    "HANDOVER.md:166-167",
+    "_audit_comp_tmp.py"
+   ]
+  },
+  {
+   "claim": "With 3 held-out combos and per-seed .41/.04/.24, 'behavior does not compose' is statistically defensible",
+   "verdict": "PARTIAL",
+   "evidence": "The defensible core: held-out << seen in EVERY seed (max 0.41 vs ~0.94) — that gap is far outside binomial noise and supports 'behavior does not compose to seen level'. NOT defensible: any quantitative reading of 0.229±0.154. Computed from the reported per-seed values (n=3, sd ddof=1 0.185): vs uniform chance 0.111 t=1.11 p=0.38; vs the 'perfect-one-factor+guess' null 0.333 t=-0.97 p=0.44; vs the 'training-prior-following' null 0 t=2.15 p=0.16. So the held-out joint is indistinguishable from all three reference points — 'barely above chance' (HANDOVER.md:166) is unsupported; whether the head composes 0% or ~30% of the time is unresolved at n=3. No permutation/binomial test exists for the behavioral measure (unlike item 6, which had one — recurrent_probe.py:164-176). Only one holdout transversal tested. run_comp.py also prints the verdict string for the LAST seed only (run_comp.py:70), and item 9's 'baseline 0.229' is the bit-identical rerun of item 7's models (same torch.manual_seed, same data seeds, identical module construction verified by diff vs commit 387d604) — corroboration by re-execution, not replication.",
+   "refs": [
+    "HANDOVER.md:163-170",
+    "proto/run_comp.py:41-70",
+    "proto/comp_probe.py:103-110",
+    "proto/run_comp_bias.py:54-60"
+   ]
+  },
+  {
+   "claim": "The bias-sweep variants (linear head, aux loss) were implemented competently rather than set up to fail",
+   "verdict": "PARTIAL",
+   "evidence": "Implementation is clean: shared data across conditions per seed (run_comp_bias.py:55-58); the linear head is a plain nn.Linear(2*hidden, OUT_DIM) (comp_probe.py:66); the aux losses are masked to steps where the factor is actually inferable (n_cue>=1, comp_probe.py:118-124 — matching the behavioral mask), gradients flow into the GRU (no detach), and the aux decoders are trained on seen data only so reading them on held-out h (_diag_comp.py:42-46) is leak-free. BUT the sweep is weakly optimized, which undercuts the strength of 'NO cheap bias recovers it': every condition gets the same fixed steps=4000/lr=1e-3/aux_weight=0.5 with no per-condition tuning; the linear head demonstrably underfits even seen combos (0.84 vs 0.94) and was not trained longer, so its below-chance held-out number conflates underfitting with the bias question; the HANDOVER's mechanistic explanation ('a linear map can't gate output-slices by action-type without a nonlinearity', HANDOVER.md:188-189) is overstated since the upstream GRU is nonlinear and could in principle move the gating into h; the 'decisive' head-vs-aux-decoder diagnostic (0.29 vs 0.11) comes from SEED 0 ONLY (_diag_comp.py:26: SEED=0); and the condition ordering (0.229/0.048/0.075/0.172 with sd~0.15, n=3) is entirely within noise (pairwise z≈0.5). The directional conclusion survives — nothing approaches seen ~0.9 — but it rests on 2 bias families at one hyperparameter point each.",
+   "refs": [
+    "proto/run_comp_bias.py:34-39",
+    "proto/run_comp_bias.py:55-67",
+    "proto/comp_probe.py:64-68",
+    "proto/comp_probe.py:103-128",
+    "proto/_diag_comp.py:26",
+    "HANDOVER.md:183-195"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "The 'anti-correlated errors / maps novel combos onto seen combos' claim has no code or diagnostic behind it",
+   "severity": "high",
+   "detail": "HANDOVER item 7 states the head 'maps each novel combo onto a seen combo sharing one factor (f1/f2 errors anti-correlated)'. Nothing in the repo computes either statistic: _diag_comp.py's docstring promises a predicted-combo distribution it never prints (compare line 3 vs the print statements at lines 60-67), and git history (single commit a7cfce9) shows it never existed. The mechanism claim is consistent with below-chance joint scores but is unverified prose. This matters because item 9's entire causal story ('the head collapses novel combos onto seen ones') and the motivation for item 11's disentangled architectures lean on it.",
+   "refs": [
+    "proto/_diag_comp.py:1-13",
+    "proto/_diag_comp.py:55-67",
+    "HANDOVER.md:166-167"
+   ]
+  },
+  {
+   "title": "Held-out joint 0.229±0.154 (n=3 seeds) is statistically indistinguishable from every relevant null — only the held-out<<seen gap is solid",
+   "severity": "high",
+   "detail": "t-tests on the reported per-seed values (.41/.04/.24): vs uniform chance 0.111 p=0.38; vs 0.333 (one factor right + guess, or any constant held-out-combo prediction) p=0.44; vs 0 (training-prior-following head) p=0.16. 'Barely above chance' is not established, and neither is 'above chance' at all. There is also no permutation/binomial test on the behavioral measure (item 6 had one; item 7 does not), only one holdout transversal was tested, and run_comp.py prints only the last seed's verdict string. The defensible claim is strictly: held-out joint is far below seen (~0.94) in every seed.",
+   "refs": [
+    "HANDOVER.md:163-170",
+    "proto/run_comp.py:61-70"
+   ]
+  },
+  {
+   "title": "Uniform 1/9 is not the right sole reference point: the Latin-square transversal makes the training prior actively adversarial",
+   "severity": "medium",
+   "detail": "For each f1, the held-out f2 partner is the unique value that never co-occurs with it in training (verified by enumeration of seen=[(0,0),(0,1),(1,1),(1,2),(2,0),(2,2)]). A BC head reproducing the training joint prior therefore scores ~0 on held-out joint — which is what the 'below chance' results (linear 0.048, mlp+aux 0.075, and later slots_compete 0.012) actually signal. Conversely a degenerate constant prediction of one held-out combo scores 0.333. Neither reference point is stated in the code or HANDOVER; both bracket the reported 0.229. Secondary: within held-out episodes f1 and f2 are perfectly correlated (f2=(f1+2)%3), and the same structure makes the cross-decode conservative (entangled decoders learn the seen-set conditional, which is systematically wrong on the diagonal) — the latter works in favor of the 'representation composes' claim.",
+   "refs": [
+    "proto/compgrid.py:44-46",
+    "proto/comp_probe.py:160",
+    "proto/comp_probe.py:31-47"
+   ]
+  },
+  {
+   "title": "Item 9's baseline and 'decisive' diagnostic are weaker than presented: baseline is a bit-identical rerun of item 7, and the head-vs-aux comparison is a single seed",
+   "severity": "medium",
+   "detail": "run_comp_bias's baseline_mlp uses the same torch.manual_seed, same data seeds (seed/1000+seed/2000+seed), and identical module construction as run_comp (diff vs commit 387d604 shows the mlp/no-aux path unchanged) — so '0.229 reproduces' across items 7 and 9 is re-execution, not independent evidence. The diagnostic backing 'the factors ARE partially composably readable (aux 0.29 vs head 0.11)' runs SEED=0 only (_diag_comp.py:26). The bias sweep itself uses one fixed hyperparameter point per condition (steps=4000, lr=1e-3, aux_weight=0.5), and the linear head underfits even seen combos (0.84), so 'linear fails' partly measures undertraining; the condition ordering is within seed noise (pairwise z~0.5). The robust content of item 9 is only: none of the four tried configurations gets near seen-level held-out composition.",
+   "refs": [
+    "proto/run_comp_bias.py:34-39",
+    "proto/_diag_comp.py:26",
+    "proto/comp_probe.py:103-110",
+    "HANDOVER.md:183-195"
+   ]
+  },
+  {
+   "title": "Core item-7 design is genuinely leak-free — the negative behavioral result and the positive representational result both survive a hostile reading",
+   "severity": "low",
+   "detail": "Adversarial checks that PASSED: factor values exist only in outcome vectors, never in obs; trajectories/policy are factor-independent (no side channel); first-target mask correctly excludes any step with prior target evidence (counters recorded pre-increment); the behavioral measure is the model's own argmax (no fitted probe); cross_decode normalizes with train stats only and never fits on held-out reps; in-dist probes use episode-level splits preventing per-episode-signature memorization; obs-only control structurally cannot contain factors. Minor blemishes only: grouped_probe normalizes X over pooled train+test rows (transductive, negligible); verdict thresholds in probe() (chance+0.15, 0.5*seen, chance+0.2) are arbitrary; the obs control probes the learned encoder rather than the raw grid (weak instrument, moot here).",
+   "refs": [
+    "proto/comp_probe.py:31-47",
+    "proto/comp_probe.py:146-155",
+    "proto/comp_probe.py:179-193",
+    "proto/recurrent_probe.py:36-39",
+    "proto/compgrid.py:91-147"
+   ]
+  }
+ ],
+ "notes": "Scope: full read of proto/compgrid.py, comp_probe.py, run_comp.py, run_comp_bias.py, _diag_comp.py plus the imported grouped_probe (proto/recurrent_probe.py:33-52), HANDOVER.md items 7/9, and git history of all five files. Bottom line: item 7's experimental design is sound and leak-free (the best-engineered experiment in the proto suite — the zero-shot mask, factored output space, and cross-decode all survive hostile reading), but its QUANTITATIVE claims outrun the statistics: with 3 seeds the held-out joint 0.229 cannot be distinguished from uniform chance (p=0.38), from 0.333, or from 0 — only 'held-out << seen' is solid. The 'anti-correlated errors' mechanism in HANDOVER item 7 was never computed by any code in the repo (the _diag_comp.py docstring even falsely advertises a predicted-combo distribution). Item 9's 'no cheap bias' is directionally supported but rests on one untuned hyperparameter point per condition, an underfit linear head, noise-level condition ordering, and a single-seed 'decisive' diagnostic. IN-FLIGHT WORK NOT COMPLETED: I launched (a) proto/run_comp.py --seeds 3 ([background run]) to reproduce the headline numbers and (b) a temp script _audit_comp_tmp.py at the repo root ([background run]) that reproduces seed 0 exactly and computes the missing diagnostics: predicted-combo distribution, fraction of held-out predictions landing in the seen set, phi correlation of f1/f2 correctness vs the independence expectation, sample sizes n for the first-target masks, and a raw-grid (encoder-bypassing) obs control. The machine was saturated with ~30 unrelated python3.11 processes, so neither finished before forced finalization (~35 min in; per-model CPU training is the bottleneck, collection takes only ~17s). Results can be harvested from those task output files or by rerunning: `python _audit_comp_tmp.py 0` (then delete the temp script). Key predictions to check against that output: HANDOVER's per-seed .41/.04/.24 and cross 0.73/0.74; whether held-out first-target predictions land mostly in the seen-combo set (the unverified mapping claim); and whether phi(c1,c2)<0 (the unverified anti-correlation claim)."
+}

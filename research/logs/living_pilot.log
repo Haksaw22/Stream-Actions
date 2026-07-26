@@ -1,0 +1,18 @@
+[living] collecting forager demos + training BC (clone; no death/reward term) ...
+  seed 0: forager-demo median 135 | BC 127 scrambledBC 62 marginal 20 random 20
+  seed 1: forager-demo median 135 | BC 127 scrambledBC 76 marginal 20 random 20
+  seed 2: forager-demo median 134 | BC 127 scrambledBC 47 marginal 20 random 20
+
+=== LIVING-METRICS PILOT (3 seeds x 300 rollouts, max_steps 200, NO death term) ===
+policy        surv median  surv IQM reached-max  cov-ent  act-ent
+BC                    127     129.7         30%     2.59     1.29
+scrambledBC            62      64.4          6%     2.30     1.28
+marginal               20      20.3          0%     1.35     1.24
+random                 20      21.9          0%     1.13     1.32
+
+BC IQM 95% CI (122.1, 137.3) vs random (21.4, 22.4)
+H1 BC>>random:   IQM gap +107.9  permutation p=0.0002  -> PASS
+H2 BC>>marginal: IQM gap +109.4  permutation p=0.0002  -> PASS (structured prior load-bearing)
+H3 not-degenerate: BC act-ent 1.29, cov-ent 2.59 -> PASS (alive AND diverse)
+
+VERDICT: emergent avoid-death from a cloned viability prior (no death term) is SUPPORTED on this toy; pilots the metric+falsification design for the LLM/MC scale-up.

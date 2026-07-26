@@ -1,0 +1,39 @@
+{
+ "sub": "pt",
+ "sensibility": {
+  "p_forward_lava": 0.156,
+  "p_forward_open": 0.302,
+  "lava_avoid_gap": 0.147,
+  "p_eat_hungry_food": 0.387,
+  "p_eat_notfood": 0.163,
+  "eat_gap": 0.224,
+  "n_lava": 28,
+  "n_food_hungry": 21
+ },
+ "survival_prior": {
+  "median": 20.0,
+  "mean": 22.085,
+  "iqm": 20.0,
+  "reached_max": 0.0,
+  "time_on_viable": 0.9522814778680809,
+  "coverage_entropy": 0.709,
+  "action_entropy": 0.904,
+  "n": 200
+ },
+ "survival_random": {
+  "median": 20.0,
+  "mean": 24.91,
+  "iqm": 21.94,
+  "reached_max": 0.0,
+  "time_on_viable": 0.9560090886445585,
+  "coverage_entropy": 1.068,
+  "action_entropy": 1.32,
+  "n": 200
+ },
+ "H1": {
+  "iqm_gap": -1.94,
+  "p": 1.0,
+  "passed": false
+ },
+ "wall_s": 120.2
+}

@@ -1,0 +1,151 @@
+{
+ "verdicts": [
+  {
+   "claim": "Item 11 numbers: held-out joint single 0.142, split_readout 0.046, soft_slots 0.557±0.062, hard_slots 0.873±0.005 (3 seeds, chance 0.11)",
+   "verdict": "UNCERTAIN",
+   "evidence": "Code audit found no mechanism that could inflate these numbers: the eval pipeline (comp_probe.probe) is mode-agnostic with no special-casing of factored models, train/test data are shared across modes per seed (run_disentangle.py:43-57), and the diff between the item-11 commit (cb7bbe4) and HEAD (53877e3) is math-preserving for soft/hard slots — so HEAD code corresponds to the recorded numbers. However, I launched an independent 1-seed reproduction of the full ladder and it had NOT completed within the audit window, so the exact values are not independently re-verified. Also: no sd/seed-count is reported for `single` (0.142), and the same architecture measured 0.229±0.154 in item 7 (per-seed .41/.04/.24) — the 0.14 lower anchor of '0.14→0.56' is the noisiest number in the chain. soft 0.557±0.062 clears either baseline. Per-seed sample size is n=138 held-out first-target steps (266 eps) — adequate.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/run_disentangle.py:43-57",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:211-228",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:166-168",
+    "C:/Users/<user>/AppData/Local/Temp/vlm_audit_disent.log"
+   ]
+  },
+  {
+   "claim": "'It is STRUCTURE not capacity' — matched single-GRU h=192 control reaches only 0.28",
+   "verdict": "PARTIAL",
+   "evidence": "The control is state-WIDTH-matched (192 = 2×96 slots) and parameter-OVER-matched — measured counts: single h=192 total 314,734 params (recurrent 222,336) vs soft_slots 121,596 (recurrent 111,744), i.e. the entangled control has ~2.6× total / ~2.0× recurrent params yet (per the record) reaches half of soft_slots' held-out joint. Over-matching is conservative and favors the claim. BUT: (a) the control is not reproducible from any checked-in command — run_disentangle.py exposes no --hidden flag; train_factored(hidden=) exists (disentangle.py:128) but nothing in the repo calls it with 192; (b) seed count and sd for 0.280 are unreported in HANDOVER.md:217-218, the commit message, and internal notes; (c) it is one capacity point, and single-GRU held-out joint has known seed sd ~0.15 (item 7), so 0.280 carries large unquantified uncertainty. Direction supported, evidential strength overstated.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:128",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/run_disentangle.py:29-36",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:217-218"
+   ]
+  },
+  {
+   "claim": "soft_slots 0.557 = the substrate 'DISCOVERS' disentanglement (discovered vs imposed framing)",
+   "verdict": "PARTIAL",
+   "evidence": "In soft_slots the following are GIVEN, not discovered: (1) #slots = 2 = #factors (disentangle.py:54); (2) the slot↔factor readout assignment f1←slot0/f2←slot1 (disentangle.py:58-61, 121-124); (3) the router input is the RAW 6-dim outcome whose factor slices are disjoint by construction (router = nn.Linear(OUT_DIM, 2), disentangle.py:69; compgrid.py:41-42) — factor identity of evidence is linearly exposed. What is learned: slot-content specialization (forced by the given readout's gradient) and gating that the project's own diagnostic (_diag_disentangle.py; internal note: f1-evidence gates .81/.80, f2-evidence .77/.84) shows is barely selective. Item 12 explicitly corrects this ('discovers compositional behaviour GIVEN a factored readout, but does NOT discover the factor structure', HANDOVER.md:238-240), so the refined record is honest — but the '0.14→0.56 discovered' shorthand in §0 (HANDOVER.md:23) remains generous. The genuinely informative content of 0.557: each slot must filter its factor from a MIXED evidence stream (the shared prev_out_proj projection, scalar-gated), and partially succeeds — soft_slots is the only condition where held-out combos are actually out-of-distribution at slot level.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:54-72",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:109-124",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/_diag_disentangle.py:26-36",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:23-26"
+   ]
+  },
+  {
+   "claim": "hard_slots 0.873 = composition 'nearly solved when imposed' (evidence hard-split by channel)",
+   "verdict": "PARTIAL",
+   "evidence": "No data leak: the hard split (slot0 gets only prev_outcome[F1_SLICE], disentangle.py:106-108) encodes which OUTCOME DIMS belong to which factor (architectural prior), not factor values. But the deeper issue: with the split, each slot's input distribution on HELD-OUT combos is IDENTICAL to training — the scripted policy is factor-blind (compgrid.py:133-147), obs never contains factor values, the Latin-square holdout (compgrid.py:44-46) covers every factor marginal in training, and head_f1 reads only slot0 (disentangle.py:121-123) so f1/f2 predictions architecturally cannot couple. Therefore the combination-holdout has NO bite for hard_slots: the test reduces to two in-distribution single-factor inference tasks (item-6 latentgrid redux, which already passed at 0.99) glued by an enforced-independent readout; 0.873 ≈ product of two marginal accuracies. It demonstrates that NO recombination is needed, not that recombination is achieved. Calling it the 'imposed upper bound' (disentangle.py:13) is fair labeling; presenting 0.87 as compositional achievement overstates.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:106-108",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:121-123",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/compgrid.py:44-46",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/compgrid.py:133-147"
+   ]
+  },
+  {
+   "claim": "Item 12: slots_joint 0.152±0.055 ≈ baseline — separate slots alone don't compose; the factored readout is the load-bearing bias",
+   "verdict": "PARTIAL",
+   "evidence": "The experimental design is sound and the capacity comparison is fair in the direction that matters: slots_joint's JOINT readout has MORE capacity than the factored readout (measured: slots_joint total 148,750 params with a ~28k-param MLP head vs soft_slots 121,596 with two ~0.6k linear heads), so its failure is not readout under-capacity; it uses the same data/steps/probe (run_disentangle.py --modes, same seed-derived data). The conjunction conclusion ('minimal sufficient bias = separate recurrent slots + a per-factor readout', HANDOVER.md:239-240) is faithful. But the headline phrasing 'the load-bearing bias is the FACTORED READOUT' is loose in isolation: item 11's own split_readout (factored readout on a shared GRU) scores 0.046 — BELOW chance — so the factored readout ALONE is actively harmful; neither component alone works. Numbers not independently re-run (reproduction pending).",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:49-64",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:230-241"
+   ]
+  },
+  {
+   "claim": "slots_compete 0.012±0.007 — a fair RIMs-style competition test showing emergent factor discovery fails",
+   "verdict": "PARTIAL",
+   "evidence": "Capacity is not the issue (slots_compete is the LARGEST model: measured 279,314 params, 384-dim state). But it is a single, minimal design point far from RIMs: a plain Linear(hidden→4) softmax router (disentangle.py:71,112-114) with no top-k sparse activation, no attention-based input selection, no inter-slot communication, no per-slot null input; all 4 slots receive the ungated `base` every step so nothing breaks symmetry except init; the 4-way softmax quarters the evidence signal at initialization (evidence throughput is exactly what item 6's ablation showed is load-bearing); the joint readout provides zero specialization pressure; and the router sees the entangled 96-dim base+ev rather than the raw outcome soft_slots' router gets. Critically, slots_compete's SEEN accuracy is reported nowhere (HANDOVER.md:233-234, commit 53877e3), so 'fails below chance' cannot be attributed to composition failure vs simple optimization failure — note also that any model that only ever emits seen combos scores exactly 0 on held-out joint by construction, so ~0.01 means 'emits only seen combos', which is consistent with either. HANDOVER's caveat ('one competition design tried', HANDOVER.md:240-241) is present but the 'RIMs-style' label overstates fidelity; the strong reading 'competition fails' is established only for this implementation.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:70-71",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:112-114",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:230-241"
+   ]
+  },
+  {
+   "claim": "The probe/eval pipeline leaks (first-target eval, decoder training, ground-truth access at test)",
+   "verdict": "REFUTED",
+   "evidence": "No leak found after targeted search. The headline behavioral metric is the model's OWN argmax at first-target-use steps (comp_probe.py:146-155, 179-183); ground-truth counters n_c1/n_c2/n_tg only SELECT evaluation steps and never enter the model; model inputs are obs/action/prev_action/prev_outcome only (disentangle.py:81); at the first target-use n_tg==0 guarantees the joint outcome was never observable in the episode, and held-out combos never occur in training (collect_episodes(seen,...), run_disentangle.py:46); test episodes use disjoint seeds 1000+/2000+ (run_disentangle.py:47-48); episodes are fixed-length 60 steps so _stack is well-formed. cross_decode fits a decoder on seen-TEST reps with ground-truth labels (comp_probe.py:31-47) but that is the clearly-labeled representation metric, not the headline; grouped_probe is episode-split (recurrent_probe.py:33-52). comp_probe contains no special-casing of factored modes (no `factored_readout`/`mode ==` references). The seen-vs-held comparison is symmetric (same mask logic, same scripted policy, factor-blind).",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/comp_probe.py:146-155",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/comp_probe.py:179-187",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:81",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/recurrent_probe.py:33-52"
+   ]
+  },
+  {
+   "claim": "HANDOVER §0/§2 (items 11-12) are faithful to what the code shows",
+   "verdict": "PARTIAL",
+   "evidence": "Architecture descriptions, controls, and the item-12 self-correction match the code exactly, and the project deserves credit for running slots_joint/slots_compete as falsification tests and recording the negative (HANDOVER.md:230-241). Residual overstatements: (a) 'rescues king−man+woman=queen for actions in a precise, mechanistic form' (HANDOVER.md:227-228) — the winning architectures remove the NEED for recombination (independent per-slot marginal inference + enforced-independent readout) rather than demonstrate recombination; the original thesis ([design notes]:405) was about emergent analogy structure, which item 12 itself shows does NOT emerge; (b) 'discovered' shorthand for soft_slots (HANDOVER.md:23); (c) selective uncertainty reporting — sd given for soft/hard but not for the noisiest numbers (single 0.142, h=192 control 0.280), and seen-accuracy unreported for the item-12 modes; (d) the h=192 control has no checked-in invocation path; (e) disentangle.py:12 docstring still says 'routing DISCOVERED' although the project's own diagnostic showed routing is barely selective.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:20-26",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:211-241",
+    "C:/Users/<user>/Documents/Coding/VLM/[design notes]:405",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:11-13"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "The combination-holdout is largely vacuous for the winning architectures: 'composition recovered' is hardwired, not demonstrated",
+   "severity": "high",
+   "detail": "With a factored readout reading disjoint slots (disentangle.py:121-123), f1 and f2 predictions architecturally cannot couple, and in hard_slots the evidence split (disentangle.py:106-108) makes each slot's input distribution on held-out combos byte-identical-in-distribution to training (factor marginals fully covered by the Latin-square design, compgrid.py:44-46; policy and obs are factor-blind). The headline 0.873 is therefore the product of two IN-DISTRIBUTION single-factor inference tasks — item 6 (latentgrid, 0.99) run twice in parallel — and tests zero recombination. The only number that genuinely measures anything compositional under distribution shift is soft_slots 0.557 (slots receive mixed evidence, so novel factor co-occurrence IS out-of-distribution at slot level). The correct summary is: 'an output forced to factor across slot-specific states trivially generalizes to unseen combinations provided each marginal is learnable; the substrate can learn the marginals, and can only partially filter mixed evidence (0.56 vs 0.87)'. Item 12's refined conclusion comes close to this but the 'SOLVED, conditionally' / 'rescues the analogy thesis' framing (HANDOVER.md:21-26, 227-228) oversells.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:106-124",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/compgrid.py:44-46",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:227-228"
+   ]
+  },
+  {
+   "title": "slots_compete is an under-powered competition design and its seen-accuracy is unreported — 'competition fails' is not cleanly attributable to composition",
+   "severity": "high",
+   "detail": "The 'RIMs-style' mode is a plain Linear softmax router with no top-k sparsity, no attention input-selection, no inter-slot communication, and no symmetry-breaking pressure; all 4 slots get the ungated base each step and the 4-way softmax quarters evidence throughput at init (the channel item 6's ablation showed is everything). The joint readout gives no specialization gradient. Crucially, no seen-combo accuracy was recorded for slots_joint/slots_compete anywhere (HANDOVER, commit 53877e3, internal notes), so 0.012 held-out cannot be distinguished between 'memorizes seen combos, fails to compose' and 'fails to train at all'. Note any model emitting only seen combos scores exactly 0 on held-out joint by construction. The HANDOVER caveat ('one competition design tried') is present but should be load-bearing in the conclusion, not a footnote.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:70-71",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:112-114",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:230-241"
+   ]
+  },
+  {
+   "title": "The 'matched-capacity' h=192 control is parameter-over-matched (conservative) but unreproducible and uncertainty-free",
+   "severity": "medium",
+   "detail": "Measured parameter counts (grid_cells=9, state_dim=1): single h=96 total 83,662 (recurrent 55,872); soft_slots 121,596 (111,744); hard_slots 122,350; slots_joint 148,750; slots_compete 279,314 (223,488); single h=192 total 314,734 (recurrent 222,336). So the entangled control has ~2.6× the total and ~2× the recurrent params of soft_slots at matched 192-dim state width — over-matching that favors the structure claim (good). However: run_disentangle.py has no --hidden flag and nothing in the repo invokes train_factored(hidden=192), so the project's headline control cannot be reproduced from any checked-in command; its 0.280 is reported with no sd and no seed count anywhere, while the same architecture family showed held-out-joint seed sd ~0.15 in item 7 (per-seed .41/.04/.24). It is also a single point on the capacity axis.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:128",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/run_disentangle.py:29-36",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:217-218",
+    "C:/Users/<user>/AppData/Local/Temp/vlm_audit_disent.log"
+   ]
+  },
+  {
+   "title": "Selective uncertainty reporting on the noisiest baseline anchors",
+   "severity": "medium",
+   "detail": "HANDOVER items 11-12 report ± sd for soft (0.557±0.062), hard (0.873±0.005), slots_joint (0.152±0.055), slots_compete (0.012±0.007) but give bare means for single (0.142) and the h=192 control (0.280) — precisely the conditions with the largest known seed variance (item 7 measured the same single-GRU architecture at 0.229±0.154). The '0.14→0.56→0.87' improvement chain's lower anchor could equally be quoted as 0.23. The qualitative conclusion survives (soft clears either baseline by >2 sd of soft's own seed spread), but the rhetorical 4× factor is anchor-sensitive and no significance tests were run on 3 seeds.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:211-241",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:166-168"
+   ]
+  },
+  {
+   "title": "Eval pipeline is clean — no leakage, mode-agnostic probe, adequate sample sizes",
+   "severity": "low",
+   "detail": "Positive finding: the headline behavioral metric is leak-free (model's own argmax; ground truth used only for step selection; first-target mask guarantees the joint outcome was never observable; disjoint data seeds; held-out combos absent from training). comp_probe contains zero special-casing of the factored models, and the item-11→item-12 refactor of disentangle.py is math-preserving (verified by diff cb7bbe4..53877e3), so HEAD code corresponds to the recorded numbers. Measured per-seed held-out sample size: 266 episodes → n=138 first-target steps (binomial se ≈0.04 at p≈0.56). The item-12 falsification test (slots_joint) was exactly the right control to run and was honestly recorded.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/comp_probe.py:146-155",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/comp_probe.py:179-187",
+    "C:/Users/<user>/AppData/Local/Temp/vlm_audit_disent.log"
+   ]
+  },
+  {
+   "title": "Internal inconsistency: docstring claims 'routing DISCOVERED' for soft_slots while the project's own diagnostic shows routing is barely selective",
+   "severity": "low",
+   "detail": "disentangle.py:11-12 describes soft_slots as 'factor inference, routing DISCOVERED', but _diag_disentangle.py output (recorded in internal notes) shows near-flat gates (f1-evidence: slot0 .81 / slot1 .80; f2-evidence: slot0 .77 / slot1 .84) — i.e., the router is approximately a no-op and soft_slots ≈ slots_joint + factored readout. HANDOVER states this honestly ('the learned evidence-router is only weakly selective... the driver is the separate-slot architecture'), which also implies the cleanest minimal-bias condition (2 slots + factored readout, NO router) was never run as its own rung, though soft_slots approximates it.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/proto/disentangle.py:11-13",
+    "C:/Users/<user>/Documents/Coding/VLM/proto/_diag_disentangle.py:26-36",
+    "C:/Users/<user>/Documents/Coding/VLM/HANDOVER.md:221-223"
+   ]
+  }
+ ],
+ "notes": "Scope: full read of proto/disentangle.py, run_disentangle.py, _diag_disentangle.py, comp_probe.py, compgrid.py, recurrent_probe.py, _diag_comp.py; HANDOVER §0/§2; commits cb7bbe4 and 53877e3 (incl. code diff between them); internal notes. Empirical work completed: parameter counts for all 7 configurations and held-out sample-size measurement (266 eps → 138 first-target steps/seed). A 1-seed reproduction of the full ladder (single h=96, single h=192, soft/hard slots, slots_joint, slots_compete — including the never-reported slots_compete SEEN accuracy) was launched ([background run], log C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\vlm_audit_disent.log, script C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\vlm_audit_disent.py) but CPU training had not completed by report time — the exact headline numbers are therefore code-audited (no inflation mechanism found) but not independently re-run. Recommended cheap follow-ups: (1) let that job finish and check slots_compete seen-joint (distinguishes composition-failure from training-failure) and the h=192 number; (2) add --hidden to run_disentangle.py so the capacity control is reproducible; (3) report sd for single/h192; (4) add the router-free '2 slots + factored readout' rung; (5) re-frame hard_slots in HANDOVER as an in-distribution marginal-inference ceiling rather than a composition result. Net assessment: item 12's refined conclusion is essentially correct and honestly recorded; item 11's headline framing ('recovers compositional behavior', 'rescues the analogy thesis') overstates what the experiment can show, because the load-bearing architectures eliminate the need for recombination rather than demonstrate it — the project's single most defensible sentence is item 12's own: 'the model discovers compositional behaviour GIVEN a factored readout, but does NOT discover the factor structure from scratch.'"
+}

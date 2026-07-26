@@ -1,0 +1,84 @@
+{
+ "sub": "pt",
+ "frame_mode": "text",
+ "ground": "predictive",
+ "feed_action": false,
+ "rep_penalty": 1.0,
+ "k": 8,
+ "horizon": 65,
+ "temperature": 1.0,
+ "steps": 1200,
+ "rollouts": 200,
+ "sensibility": {
+  "p_forward_lava": 0.734,
+  "p_forward_open": 0.236,
+  "lava_avoid_gap": -0.498,
+  "p_eat_hungry_food": 0.498,
+  "p_eat_notfood": 0.607,
+  "eat_gap": -0.109,
+  "n_lava": 28,
+  "n_food_hungry": 21
+ },
+ "carry_inert": {
+  "mean_kl_stream_vs_single": 2.4105,
+  "argmax_disagree_frac": 0.922,
+  "n_steps": 861
+ },
+ "metrics": {
+  "prior": {
+   "median": 30.0,
+   "mean": 32.415,
+   "iqm": 29.47,
+   "reached_max": 0.035,
+   "time_on_viable": 0.9659224567901346,
+   "coverage_entropy": 1.038,
+   "action_entropy": 1.232,
+   "n": 200
+  },
+  "single": {
+   "median": 20.0,
+   "mean": 21.445,
+   "iqm": 20.0,
+   "reached_max": 0.0,
+   "time_on_viable": 0.9519809131984374,
+   "coverage_entropy": 0.548,
+   "action_entropy": 0.57,
+   "n": 200
+  },
+  "forager": {
+   "median": 65.0,
+   "mean": 59.71,
+   "iqm": 65.0,
+   "reached_max": 0.795,
+   "time_on_viable": 0.9938906731707103,
+   "coverage_entropy": 2.472,
+   "action_entropy": 1.278,
+   "n": 200
+  },
+  "random": {
+   "median": 20.0,
+   "mean": 24.875,
+   "iqm": 21.94,
+   "reached_max": 0.005,
+   "time_on_viable": 0.9560785330890027,
+   "coverage_entropy": 1.068,
+   "action_entropy": 1.32,
+   "n": 200
+  }
+ },
+ "stream_vs_single": {
+  "iqm_gap": 9.47,
+  "p": 0.0002
+ },
+ "H1_stream_vs_random": {
+  "iqm_gap": 7.53,
+  "p": 0.0002,
+  "passed": true
+ },
+ "H3_not_degenerate": {
+  "action_entropy": 1.232,
+  "coverage_entropy": 1.038,
+  "passed": true
+ },
+ "wall_s": 849.2
+}

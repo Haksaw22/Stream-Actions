@@ -1,0 +1,30 @@
+{
+ "sub": "sc",
+ "survival_prior": {
+  "median": 20.0,
+  "mean": 20.0,
+  "iqm": 20.0,
+  "reached_max": 0.0,
+  "time_on_viable": 0.9500000000000003,
+  "coverage_entropy": 0.0,
+  "action_entropy": 0.0,
+  "n": 60
+ },
+ "survival_random": {
+  "median": 20.0,
+  "mean": 24.266666666666666,
+  "iqm": 20.266666666666666,
+  "reached_max": 0.0,
+  "time_on_viable": 0.9545389520715946,
+  "coverage_entropy": 1.079,
+  "action_entropy": 1.329,
+  "n": 60
+ },
+ "H1": {
+  "iqm_gap": -0.27,
+  "p": 1.0,
+  "passed": false
+ },
+ "temperature": 0.0,
+ "wall_s": 317.9
+}

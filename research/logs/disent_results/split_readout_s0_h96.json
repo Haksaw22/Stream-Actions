@@ -1,0 +1,10 @@
+{
+ "mode": "split_readout",
+ "seed": 0,
+ "hidden": 96,
+ "seen_joint": 0.771,
+ "held_joint": 0.065,
+ "cross1": 0.882,
+ "cross2": 0.819,
+ "wall_s": 453.3
+}

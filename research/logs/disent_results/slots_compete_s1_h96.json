@@ -1,0 +1,10 @@
+{
+ "mode": "slots_compete",
+ "seed": 1,
+ "hidden": 96,
+ "seen_joint": 0.859,
+ "held_joint": 0.015,
+ "cross1": 0.614,
+ "cross2": 0.594,
+ "wall_s": 2319.8
+}

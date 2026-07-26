@@ -1,0 +1,44 @@
+{
+  "_comment": "Numbers quoted in ARTICLE.md whose primary sources are committed stdout logs (not JSONs). Each entry names its source artifact under research/. JSON-sourced numbers live in verified_numbers.json.",
+  "anchoring_analogy": {
+    "source": "research/logs/discriminate.log (3 seeds) + research/logs/anchor_matched.log",
+    "chance": 0.333,
+    "conditions": {
+      "random init": 0.700,
+      "random, norm-matched": 0.722,
+      "GPT-2, up-scaled norm": 0.755,
+      "GloVe, correct words": 0.822,
+      "GloVe, shuffled": 0.844,
+      "GPT-2, shuffled words": 0.878,
+      "GPT-2, correct words": 0.956
+    },
+    "per_seed": {
+      "random init": [0.73, 0.73, 0.63],
+      "GPT-2, correct words": [0.87, 1.0, 1.0],
+      "GPT-2, shuffled words": [0.73, 0.9, 1.0],
+      "GloVe, correct words": [0.63, 1.0, 0.83],
+      "GloVe, shuffled": [0.83, 0.77, 0.93]
+    },
+    "anchor_norms": {"gpt2_pca_obj": 1.91, "gpt2_pca_act": 1.85, "default_embedding": 10.24}
+  },
+  "belief_state": {
+    "source": "research/logs/item6_repro.log (committed repro; re-run live in revalidation/rerun_latent.log)",
+    "chance": 0.25,
+    "full_model": {"pre": 0.235, "post": 0.998, "retained": 0.998, "obs_only": 0.228, "use_post": 0.991},
+    "no_outcome_control": {"pre": 0.216, "post": 0.235, "retained": 0.232, "obs_only": 0.228},
+    "p_bound": 0.0022
+  },
+  "item3_confound": {
+    "source": "research/logs/repro_control.log (re-run live in revalidation/rerun_control.log)",
+    "chance": 0.333,
+    "tokens": {"action": {"analogy": 0.700, "act_dep": 1.054},
+               "state": {"analogy": 1.000, "act_dep": 0.282},
+               "front_cell": {"analogy": 1.000, "act_dep": 0.084}}
+  },
+  "copy_loop": {
+    "source": "research/REVIEW-2026-06-10.md section 6h (mechanism-critic probe, recorded stdout)",
+    "p_forward_zero_occurrences": 0.000,
+    "p_forward_after_one": 0.918,
+    "pins_range": [0.92, 0.99]
+  }
+}

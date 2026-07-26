@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+_build_playground.py
+figures/_copyloop_*.png
+*.bak

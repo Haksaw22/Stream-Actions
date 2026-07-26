@@ -1,0 +1,35 @@
+[audit] seed 0 seen [(0, 0), (0, 1), (1, 1), (1, 2), (2, 0), (2, 2)] heldout [(0, 2), (1, 0), (2, 1)]
+  comp[mlp,aux=0] it 1000/4000 loss 0.0007
+  comp[mlp,aux=0] it 2000/4000 loss 0.0002
+  comp[mlp,aux=0] it 3000/4000 loss 0.0001
+  comp[mlp,aux=0] it 4000/4000 loss 0.0001
+  rep[chance_factor] = 0.333
+  rep[chance_joint] = 0.111
+  rep[f1_decode_h] = 0.995
+  rep[f2_decode_h] = 0.983
+  rep[f1_cross_heldout] = 0.838
+  rep[f2_cross_heldout] = 0.684
+  rep[f1_obs_only] = 0.299
+  rep[f2_obs_only] = 0.305
+  rep[seen_first] = {'n': 109, 'f1': 0.982, 'f2': 0.991, 'joint': 0.972}
+  rep[heldout_first] = {'n': 138, 'f1': 0.688, 'f2': 0.681, 'joint': 0.37}
+  rep[seen_all] = {'n': 215, 'f1': 0.991, 'f2': 0.995, 'joint': 0.986}
+  rep[heldout_all] = {'n': 291, 'f1': 0.653, 'f2': 0.643, 'joint': 0.313}
+
+[HELD-OUT first-target] n=138  f1=0.688 f2=0.681 joint=0.370  indep-expectation=0.469
+  corr(c1,c2) phi = -0.460   exactly-one-correct = 0.630
+  predicted combo lands in SEEN set: 0.630   in HELDOUT set: 0.370
+  predicted-combo dist: Counter({(0, 2): 33, (0, 0): 33, (2, 2): 30, (2, 1): 10, (1, 2): 9, (1, 0): 8, (1, 1): 6, (2, 0): 5, (0, 1): 4})
+  true-combo dist:      Counter({(2, 1): 50, (0, 2): 45, (1, 0): 43})
+
+[SEEN first-target] n=109  f1=0.982 f2=0.991 joint=0.972  indep-expectation=0.973
+  corr(c1,c2) phi = -0.013   exactly-one-correct = 0.028
+  predicted combo lands in SEEN set: 1.000   in HELDOUT set: 0.000
+  predicted-combo dist: Counter({(1, 2): 25, (0, 0): 20, (0, 1): 18, (1, 1): 16, (2, 2): 15, (2, 0): 15})
+  true-combo dist:      Counter({(1, 2): 23, (0, 0): 20, (0, 1): 19, (2, 2): 16, (1, 1): 16, (2, 0): 15})
+
+[raw-grid obs control, seen, post-cue] decode f1: 0.302 (chance 0.333)
+
+[raw-grid obs control, seen, post-cue] decode f2: 0.304 (chance 0.333)
+
+[reference baselines for held-out joint] uniform-guess=0.111  always-predict-a-seen-combo=0.000  perfect-f1+uniform-f2=0.333

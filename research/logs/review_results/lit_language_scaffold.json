@@ -1,0 +1,109 @@
+{
+ "summary": "Literature review (2022-2026) for 'language-scaffold-then-fade for a low-level action substrate'. Every individual ingredient of the proposed mechanism has verified prior art, but no found work combines them. (1) Language-in-world-model: Dynalang (arXiv:2308.01399) uses diverse language (descriptions, rules, hints) as a prediction target inside a world model — but language is a permanent input modality, never faded, and the backbone is not a pretrained LLM. (2) LLM-guided exploration: ELLM (arXiv:2302.06692) uses an LLM prompted with text state descriptions to suggest goals as intrinsic reward — language shapes reward, not observations, and is not withdrawn. (3) Privileged-language distillation is the closest conceptual family: LLM4Teach (arXiv:2311.13373) explicitly DECAYS an LLM teacher's distillation weight over training (scaffold-then-fade at the action-advice level); Language Dynamics Distillation (arXiv:2210.00066) pretrains on demonstrations WITH language descriptions then runs RL WITHOUT them; Sumers et al. (arXiv:2301.12507) distill VLM hindsight captions into an embodied agent; pi-Distill (arXiv:2602.04942) formalizes privileged-information distillation for LLM agents. None of these fade a descriptive OBSERVATION scaffold feeding a pretrained-LLM action substrate. (4) Text-described observations: GLAM (arXiv:2302.02662) grounds an LLM policy in textual environments via online RL; Semantic HELM (arXiv:2306.09312) converts visual observations to text via CLIP retrieval as a permanent memory. (5) VLM-caption training signal: Motif (arXiv:2310.00166, LLM preferences over event captions as reward), MineCLIP/CLIP4MC (arXiv:2303.10571), Read-and-Reap (arXiv:2302.04449). (6) Action tokens: RT-2 (arXiv:2307.15818) expresses actions as text tokens; OpenVLA overwrites the 256 LEAST-USED Llama tokens (explicitly anti-semantic placement); OmniJARVIS (arXiv:2407.00114, Minecraft) adds learned FSQ behavior tokens to an MLM vocabulary; semantic initialization of NEW tokens at averaged word embeddings exists as an NLP vocabulary-expansion trick (arXiv:2407.05841) but has not been studied as deliberate semantic anchoring of action tokens. (7) Streaming video-LLMs (2026 state): live frame captioning of a game is feasible at ~1-10 Hz on a single A100-class GPU — VideoLLM-online (CVPR 2024) reports 10+ FPS streaming dialogue, StreamingVLM (arXiv:2510.09608) sustains ~8 FPS on infinite streams under 40 GB, LiveCC produces sentence-level commentary at ~1 s cadence; 2026 work (Proact-VL arXiv:2603.03447, RIVER benchmark arXiv:2603.03985, V-Rex arXiv:2512.12284) targets proactive sub-second interaction. Dense per-frame captions at VPT's 20 Hz are NOT off-the-shelf; practical designs caption 1-2 Hz keyframes or use CLIP-retrieval token captions (Semantic HELM style). All arXiv ids above returned live abstract pages in search.",
+ "works": [
+  {
+   "title": "Dynalang: Learning to Model the World with Language (Lin et al., 2023)",
+   "id": "arXiv:2308.01399",
+   "relevance": "Closest 'language helps an agent model the world' work: language of all kinds (descriptions, rules, hints) is folded into a multimodal world model as a future-prediction target; agent acts from imagined rollouts. Differences from the proposed mechanism: language is a permanent observation channel (never faded), the world model is trained from scratch (no pretrained LLM prior, no word-embedding-anchored action tokens), and language is an input/prediction target rather than a scaffold to be withdrawn. https://arxiv.org/abs/2308.01399"
+  },
+  {
+   "title": "ELLM: Guiding Pretraining in RL with Large Language Models (Du et al., ICML 2023)",
+   "id": "arXiv:2302.06692",
+   "relevance": "LLM prior knowledge enters via goal suggestions rewarded during pretraining, given text descriptions of the agent's state (Crafter, Housekeep). Language shapes the reward/exploration signal, not the observation stream, and there is no scheduled fade; downstream finetuning simply drops the LLM. Establishes that LLM semantic priors accelerate early-stage competence — supports the 'scaffold early' half of the hypothesis. https://arxiv.org/abs/2302.06692"
+  },
+  {
+   "title": "LLM4Teach: Large Language Model as a Policy Teacher for Training RL Agents (Zhou et al., IJCAI 2024)",
+   "id": "arXiv:2311.13373",
+   "relevance": "The clearest published 'scaffold-then-fade' precedent: a small student RL agent imitates an LLM teacher's action advice early, then the distillation loss is downweighted in favor of plain RL loss as training proceeds. Fades ACTION ADVICE into a small from-scratch policy. Does not fade descriptive observations, does not use a pretrained-LLM substrate, no semantic action-token anchoring, no chat action. Cite and differentiate explicitly. https://arxiv.org/abs/2311.13373"
+  },
+  {
+   "title": "Improving Policy Learning via Language Dynamics Distillation (Zhong et al., NeurIPS 2022)",
+   "id": "arXiv:2210.00066",
+   "relevance": "Pretrains a dynamics model on demonstrations annotated with language descriptions, then initializes/distills into a policy finetuned by RL with language effectively absent — 'language at train time, gone later' in its crudest (one-shot, not scheduled) form. Evaluated on SILG (NetHack, ALFWorld, RTFM, Messenger, Touchdown). The natural baseline for the project's fade schedule: does a GRADUAL fade beat this abrupt pretrain-then-drop? https://arxiv.org/abs/2210.00066"
+  },
+  {
+   "title": "Distilling Internet-Scale Vision-Language Models into Embodied Agents (Sumers et al., ICML 2023)",
+   "id": "arXiv:2301.12507",
+   "relevance": "VLM retroactively captions agent behavior (hindsight relabeling) and those captions supervise the agent — the canonical 'VLM-captioned frames as training signal' citation, alongside Motif. Language is supervision, not a fadeable observation scaffold; agent is not an LLM. https://arxiv.org/abs/2301.12507"
+  },
+  {
+   "title": "pi-Distill: Privileged Information Distillation for Language Models (2026)",
+   "id": "arXiv:2602.04942",
+   "relevance": "Recent formalization of training-time-only privileged information for LLM agents: joint PI-conditioned teacher and unconditioned student in the same model, plus on-policy self-distillation with reverse-KL to the PI-conditioned teacher. The proposed mechanism is an instance of this template where the PI is rich frame descriptions and the policy emits low-level action tokens — pi-Distill provides the modern training-objective vocabulary (and a same-model teacher/student trick) the project could adopt instead of a hand-tuned fade schedule. https://arxiv.org/abs/2602.04942"
+  },
+  {
+   "title": "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control (Brohan et al., 2023)",
+   "id": "arXiv:2307.15818",
+   "relevance": "Origin of 'actions as text tokens in an LLM vocabulary' and the existence proof that web-scale language/vision knowledge transfers into low-level control through that interface. But RT-2/OpenVLA map actions to number strings or the 256 LEAST-USED tokens — deliberately non-semantic slots. Nobody in this line initializes action tokens NEAR the word embeddings of their natural-language names as a grounding mechanism, which is the project's distinctive bet. https://arxiv.org/abs/2307.15818"
+  },
+  {
+   "title": "OmniJARVIS: Unified Vision-Language-Action Tokenization for Open-World Minecraft Agents (Wang et al., NeurIPS 2024)",
+   "id": "arXiv:2407.00114",
+   "relevance": "Closest Minecraft-domain relative: self-supervised FSQ behavior tokens appended to a multimodal LLM vocabulary; the model interleaves chat, chain-of-thought, and behavior tokens (so 'chat as one action stream among others' is partially occupied here). Differences: behavior tokens are learned codes with no word-embedding anchoring, there is no descriptive-language scaffold and no fading, and low-level control is delegated to a separate IL decoder rather than streamed by the LLM. https://arxiv.org/abs/2407.00114"
+  },
+  {
+   "title": "JARVIS-VLA: Post-Training Large-Scale VLMs to Play Visual Games with Keyboards and Mouse (Li et al., 2025)",
+   "id": "arXiv:2503.16365",
+   "relevance": "State of the art for VLM-as-Minecraft-policy at the keyboard/mouse level; its key finding — post-training on non-trajectory visual-language tasks (world knowledge, spatial grounding) improves downstream action performance by ~40% — is indirect evidence FOR the project's premise that language-side knowledge transfers into low-level control. No fading mechanism; language tasks are auxiliary, not a scheduled scaffold. https://arxiv.org/abs/2503.16365"
+  },
+  {
+   "title": "GLAM: Grounding Large Language Models in Interactive Environments with Online RL (Carta et al., ICML 2023)",
+   "id": "arXiv:2302.02662",
+   "relevance": "LLM-as-policy over text-described observations (BabyAI-Text), updated by online RL — the canonical 'text-described observations for RL' work, defining functional grounding. Observations stay textual forever; no fade, no visual substrate left behind. https://arxiv.org/abs/2302.02662"
+  },
+  {
+   "title": "Semantic HELM: A Human-Readable Memory for RL (Paischer et al., NeurIPS 2023)",
+   "id": "arXiv:2306.09312",
+   "relevance": "Maps visual observations into the token space of a frozen pretrained LM via CLIP retrieval — a cheap, 20 Hz-compatible alternative to full VLM captioning for the project's scaffold channel (no generation latency). Again: the language channel is permanent, not faded. https://arxiv.org/abs/2306.09312"
+  },
+  {
+   "title": "Motif: Intrinsic Motivation from Artificial Intelligence Feedback (Klissarov et al., 2023)",
+   "id": "arXiv:2310.00166",
+   "relevance": "LLM preferences over pairs of textual event captions become an intrinsic reward for a NetHack RL agent — the strongest 'captions as training signal' result (intrinsic-only beats score-trained). Reward-side use of captions, complementary to (and distinct from) the proposed observation-side scaffold. https://arxiv.org/abs/2310.00166"
+  },
+  {
+   "title": "CLIP4MC / MineCLIP line: RL-Friendly Vision-Language Model for Minecraft",
+   "id": "arXiv:2303.10571",
+   "relevance": "VLM-video/text similarity as dense reward in MineDojo Minecraft tasks; with Motif and Sumers, completes the 'VLM signal = reward' cluster the project must cite to show its scaffold is observation-side and fadeable rather than reward-side. https://arxiv.org/abs/2303.10571"
+  },
+  {
+   "title": "Read and Reap the Rewards: Learning to Play Atari with Instruction Manuals (Wu et al., NeurIPS 2023)",
+   "id": "arXiv:2302.04449",
+   "relevance": "Language documents (manuals) as auxiliary reward scaffolding for a standard RL agent; 1000x sample-efficiency gain on Skiing. Another 'language accelerates early learning' datapoint with no fade analysis. https://arxiv.org/abs/2302.04449"
+  },
+  {
+   "title": "Language-Guided World Models (Zhang et al., 2024)",
+   "id": "arXiv:2402.01695",
+   "relevance": "World models adaptable via language (MESSENGER benchmark); documents the compositional-generalization failure of naive transformer world models reading text — relevant caution for assuming descriptions transfer compositionally into the substrate. https://arxiv.org/abs/2402.01695"
+  },
+  {
+   "title": "An Empirical Comparison of Vocabulary Expansion and Initialization Approaches for Language Models (2024)",
+   "id": "arXiv:2407.05841",
+   "relevance": "The NLP literature on initializing NEW token embeddings (subword-average, convex-hull results). Establishes the mechanics the project needs for 'action tokens initialized near corresponding word embeddings' — but as a continual-pretraining convenience, never as a semantic-grounding intervention with behavioral readout. Supports the claim that semantic anchoring of ACTION tokens is unstudied. https://arxiv.org/abs/2407.05841"
+  },
+  {
+   "title": "VideoLLM-online: Online Video LLM for Streaming Video (Chen et al., CVPR 2024)",
+   "id": "arXiv:2406.11816 (project: showlab/videollm-online)",
+   "relevance": "Answers 'can an LLM describe each frame/sequence live?': streaming dialogue over video at 10+ FPS on a single A100 under 20 GB. Demonstrated the LIVE streaming-EOS trick (decide per frame whether to speak). Feasible backbone for the project's live captioner at Minecraft frame rates if captions are sparse. https://github.com/showlab/videollm-online"
+  },
+  {
+   "title": "StreamingVLM: Real-Time Understanding for Infinite Video Streams (2025)",
+   "id": "arXiv:2510.09608",
+   "relevance": "2025-2026 streaming-VLM state of the art: ~8 FPS sustained on unbounded streams with stable KV-cache memory (<40 GB). With LiveCC (~1 s commentary cadence), Proact-VL (arXiv:2603.03447), RIVER benchmark (arXiv:2603.03985), and V-Rex KV-cache retrieval (arXiv:2512.12284), defines the 2026 envelope: ~1 Hz sentence-level live description is comfortable; 10-20 Hz dense per-frame captioning is still out of reach — so the scaffold should be keyframe captions or retrieval tokens, not per-tick prose. https://arxiv.org/abs/2510.09608"
+  },
+  {
+   "title": "Describe-Then-Act: Proactive Agent Steering via Distilled Language-Action World Models (2026)",
+   "id": "arXiv:2603.23149",
+   "relevance": "March 2026 — nearest recent neighbor and a freshness warning: a privileged VLM teacher annotates trajectories; an LLM student conditioned on the policy's latent state predicts semantic outcomes text-only at runtime (14x speedup, MetaWorld/LIBERO). Shows the field is actively moving toward 'language as distilled, training-time-privileged structure around a low-level policy'. It steers a frozen policy rather than growing the policy itself through a faded scaffold — the slot is still open, but adjacent work is landing now. https://arxiv.org/abs/2603.23149"
+  }
+ ],
+ "novelty_assessment": "The specific combination is still an open slot as of June 2026, but it is a narrowing one. Decomposition: (a) language accelerating early RL — heavily mined (ELLM, Read-and-Reap, Dynalang, JARVIS-VLA post-training); (b) language as training-time-only privileged information distilled away — established and now being formalized for LLM agents (LDD 2022 = abrupt drop; LLM4Teach 2023 = explicit decay of teacher ACTION advice; Sumers 2023; pi-Distill 2026; Describe-Then-Act 2026); (c) actions as tokens in an LLM vocabulary — standard (RT-2, OpenVLA, OmniJARVIS), but every implementation deliberately uses non-semantic token slots (number strings, least-used tokens, learned FSQ codes); no work was found that anchors action-token embeddings at the word embeddings of their natural-language names and tests whether that anchoring is load-bearing for grounding; (d) scheduled FADING of a descriptive OBSERVATION scaffold (rich captions of the current scene) feeding a pretrained-LLM low-level action substrate — not found anywhere; the education-style 'scaffold fading' concept has no ML instantiation in this setting; (e) chat as one action among motor actions in a single streamed token sequence — partially occupied by OmniJARVIS (interleaved chat/CoT/behavior tokens) and 2026 proactive streaming VLMs (Proact-VL), so this is the weakest novelty claim. Net: the defensible novel claims are (c)+(d) jointly — 'semantically anchored action tokens plus a scheduled fade of descriptive language input, with grounding measured after the language is gone'. Risks to the claim: pi-Distill and Describe-Then-Act show 2026 momentum toward exactly this neighborhood, so the window is maybe 6-12 months; and the project's own internal note (geometry-analogy-caveat) flags that word-embedding geometry may not transfer to contextual action semantics — meaning the semantic-anchoring half could fail empirically, which is itself a publishable negative given the RT-2/OpenVLA convention of anti-semantic token placement.",
+ "recommended_actions": [
+  "Run the cleanest discriminating experiment as a 3x2 factorial on the existing MC-0/MC-1 substrate (VPT contractor data): scaffold condition in {never-had, persistent, faded-on-schedule} x action-token init in {semantic anchor at word embeddings, matched-norm random}. All six cells get identical compute and identical LANGUAGE-FREE evaluation at the end. The mechanism is supported iff faded+semantic beats BOTH never-had (isolates training-history benefit at matched final input distribution) and persistent-evaluated-without-language (isolates internalization vs dependence). LLM4Teach-style decay and LDD-style abrupt pretrain-then-drop are the published baselines to beat with the gradual fade.",
+  "Add the shuffled-anchor control: initialize action tokens at the word embeddings of WRONG (permuted) action names with matched norms. This separates 'any low-norm stable init helps' from 'semantic content of the anchor matters', and directly tests the geometry-analogy-caveat risk already in the project's internal notes. Tie the analysis to the item-12 finding that the factored readout is load-bearing.",
+  "Implement the scaffold channel at realistic 2026 streaming budgets: 1 Hz keyframe captions from a VideoLLM-online/StreamingVLM-class model (8-10 FPS is the demonstrated A100 envelope; 20 Hz dense prose is not feasible), or zero-latency Semantic-HELM-style CLIP-retrieval tokens per frame. Report scaffold cost in tokens/sec so the fade schedule is interpretable as an information budget going to zero.",
+  "Measure grounding, not just success: linear probes from substrate hidden states to environment factors (inventory, nearby entities, biome) before/during/after the fade; if grounding probes hold up after language is removed in the faded condition but collapse in the persistent condition, that is the mechanism's signature result.",
+  "Write the related-work positioning now, while the slot is open: nearest neighbors to differentiate are LLM4Teach (fades action advice, not descriptive observations), Language Dynamics Distillation (abrupt one-shot drop, no schedule, no LLM substrate), pi-Distill (objective-level template the fade could be replaced with), OmniJARVIS (behavior tokens in an LLM vocab but learned codes, no anchoring, no fade), and Describe-Then-Act (privileged VLM language distilled around a frozen policy, March 2026). Given pi-Distill and Describe-Then-Act, target a preprint within ~6 months.",
+  "Consider swapping the hand-designed fade schedule for a pi-Distill-style same-model teacher/student objective (PI-conditioned context vs no-context) as a second arm — if it matches or beats the schedule, the paper gains a principled mechanism and sheds a hyperparameter."
+ ]
+}

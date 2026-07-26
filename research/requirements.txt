@@ -1,0 +1,13 @@
+# VLM — Step 1 falsifying-experiment scaffold
+# Tested intent: Python 3.10–3.11
+torch>=2.1
+numpy>=1.24,<3
+tqdm>=4.65
+
+# Environment (toy stage). Crafter is standalone (no gym dependency in >=1.8).
+crafter>=1.8.3
+
+# Optional — uncomment as needed
+# matplotlib>=3.7      # probe scatter plots
+# wandb>=0.16          # experiment logging
+# transformers>=4.40   # Step 2: GPT-2 weight init for the DT backbone

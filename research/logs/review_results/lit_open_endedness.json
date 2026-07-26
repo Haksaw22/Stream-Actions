@@ -1,0 +1,125 @@
+{
+ "summary": "Literature review (2024-2026) on open-ended / objective-free game agents, emergent survival, behaviour-diversity metrics, and goal-free behaviour sampled from an LLM prior, to test the project's claim that the \"living at the embedding level\" slot is unclaimed.\n\nVERIFIED LANDSCAPE. The territory the 2026-06-07 pass mapped (empowerment, homeostatic RL, SAC, active inference, Generative Agents, Voyager) has become substantially more crowded in 2024-2026, but the SPECIFIC combination the project targets is still not occupied by any single implemented system. The adjacent work splits cleanly into four camps, none of which is the project's exact slot:\n\n1) SYMBOLIC open-ended LLM agents (the foil the project explicitly rejects). OMNI (2306.01711) and OMNI-EPIC (2405.15568, ICLR 2025) generate interesting TASKS/environments via foundation-model \"interestingness.\" Voyager's successor Odyssey (2407.15325, IJCAI 2025) keeps the NL-goal + code-skill-library paradigm at 8B. Project Sid (2411.00114) runs 10-1000+ Minecraft agents but via the PIANO symbolic/NL architecture. \"LLM Agents Beyond Utility: An Open-Ended Perspective\" (2510.14548) is the closest in spirit — an autotelic LLM agent that generates its OWN tasks with no fixed objective — but it is fully verbal (goals as natural-language text). TerraLingua (2603.16910) and AEL (2604.21725) are LLM-ecology open-endedness, again symbolic. All openness lives in LANGUAGE, not a continuous embedding manifold.\n\n2) EMERGENT-SURVIVAL / intrinsic-motivation theory and empirics, but NOT fused with a pretrained-LLM behaviour prior. Empowerment as the avoid-death driver is now empirically tied to human open-world exploration in Crafter (2503.23631) and critiqued (2511.04177, \"When Empowerment Disempowers\"). Homeostatic RL has fresh formalizations (2507.04998; continuous 2109.06580). The strongest conceptual competitor is Christov-Moore/Juliani/Damasio (2510.07117): \"being-towards-death + being-in-the-world → homeostatic drive → open-endedness and care\" — this is the project's thesis stated as theory, but it is a position paper with no embedding-level LLM-prior implementation. The \"survival instinct\" empirical studies (Sugarscape 2508.12920; 2509.12190; 2603.05028) show LLMs DO exhibit emergent self-preservation without instruction — but at the VERBAL-decision level and framed as a safety risk, not a living-agent design.\n\n3) FROM-SCRATCH unconditional behaviour (no LLM). Dreamer 4 (2509.24527) is the first to obtain Minecraft diamonds purely from offline data via an imagined world model — the Design-2 reference and SOTA-from-scratch survival, but no LLM prior and still task-driven (RL to a goal). VPT (2206.11795) unconditional rollout is literally a goal-free behaviour prior sampled in survival mode for 72,000 actions — but no LLM init, no intrinsic-motivation/viability framing.\n\n4) WORLD-MODEL embodied generalists. SIMA 2 + Genie 3 (2512.04797, Dec 2025) is the closest \"agent living inside an imagined world\" with a Gemini-driven self-improvement loop — but Gemini supplies symbolic goals and rewards, so it is task-self-generating, not embedding-level free behaviour.\n\nLLM-PRIOR-AS-POLICY exists but in structured/symbolic action spaces: Efficient RL with LLM Priors (2410.07927, ICLR 2025, KL-regularized, -90% samples) and Motif/its online successor (2310.00166 ICLR 2024; 2410.23022 RLC 2025) distill an LLM's PREFERENCES into an intrinsic reward — they do not stream continuous embedding-level behaviour from the LLM's own next-token dynamics.\n\nBEHAVIOUR-DIVERSITY METRICS for goal-free agents are mature enough to pre-register: DPP expected-cardinality diversity (2103.07927), offline controllable-diverse-behaviour learning (2504.18160), goal-directedness measurement in LM agents (2602.08964), plus the project's already-cited state-coverage entropy / DTW / ANNECS-style novelty counts.",
+ "works": [
+  {
+   "title": "OMNI: Open-endedness via Models of human Notions of Interestingness",
+   "id": "arXiv:2306.01711",
+   "relevance": "Foundational objective-free task-generation via FM interestingness; the symbolic foil — openness is in task space, not embedding behaviour."
+  },
+  {
+   "title": "OMNI-EPIC: Open-endedness via Models of human Notions of Interestingness with Environments Programmed in Code",
+   "id": "arXiv:2405.15568",
+   "relevance": "ICLR 2025. FM autonomously generates environments AND reward functions endlessly; the leading open-ended-agent paradigm but fully symbolic/code-level — direct contrast for the project's non-symbolic claim."
+  },
+  {
+   "title": "Motif: Intrinsic Motivation from Artificial Intelligence Feedback",
+   "id": "arXiv:2310.00166",
+   "relevance": "ICLR 2024. Distills an LLM's preferences into an intrinsic reward (NetHack), beating score-trained agents. The canonical 'LLM-prior intrinsic motivation' — but prior enters as a reward model, not as a continuous behaviour stream."
+  },
+  {
+   "title": "Online Intrinsic Rewards for Decision Making Agents from Large Language Model Feedback",
+   "id": "arXiv:2410.23022",
+   "relevance": "RLC 2025. Motif successor: online LLM-feedback intrinsic rewards, SOTA on sparse-reward NLE with no external dataset. Confirms the LLM-reward (not LLM-behaviour-prior) line is the active one."
+  },
+  {
+   "title": "LLM Agents Beyond Utility: An Open-Ended Perspective",
+   "id": "arXiv:2510.14548",
+   "relevance": "Closest in spirit: an autotelic LLM agent that generates its own tasks with no fixed objective. But goals are natural-language text — the verbal mode the project rejects. The nearest claimant to 'objective-free LLM agent.'"
+  },
+  {
+   "title": "Project Sid: Many-agent simulations toward AI civilization",
+   "id": "arXiv:2411.00114",
+   "relevance": "10-1000+ open-ended Minecraft agents (PIANO architecture); emergent roles/culture. Symbolic/NL substrate — the multi-agent foil at Minecraft scale."
+  },
+  {
+   "title": "SIMA 2: A Generalist Embodied Agent for Virtual Worlds",
+   "id": "arXiv:2512.04797",
+   "relevance": "Dec 2025. Gemini-core agent self-improving inside Genie-3 imagined worlds via self-proposed tasks/rewards ('infinite training loop'). The closest 'agent living in a world model' — but symbolic goal generation, reward-driven; differentiate on embedding-level no-goal behaviour."
+  },
+  {
+   "title": "Training Agents Inside of Scalable World Models (Dreamer 4)",
+   "id": "arXiv:2509.24527",
+   "relevance": "First to get Minecraft diamonds purely from offline data via imagination; the Design-2 backbone reference and SOTA from-scratch survival. No LLM prior, task-driven — shows the from-scratch baseline the project must beat or differentiate from."
+  },
+  {
+   "title": "Human-Timescale Adaptation in an Open-Ended Task Space (AdA)",
+   "id": "arXiv:2301.07608",
+   "relevance": "DeepMind XLand-2.0 open-ended meta-RL agent. No 2024-26 direct successor located — DeepMind's open-ended line moved to SIMA/Genie. Establishes open-ended task space but not behaviour-from-LLM-prior."
+  },
+  {
+   "title": "Do Large Language Model Agents Exhibit a Survival Instinct? An Empirical Study in a Sugarscape-Style Simulation",
+   "id": "arXiv:2508.12920",
+   "relevance": "Shows LLM agents avoid lethal hazards and self-preserve WITHOUT instruction, following biological power-laws/Taylor's law — emergent avoid-death. But verbal-decision level and framed as risk; the project must differentiate (continuous embedding actions, living-agent framing)."
+  },
+  {
+   "title": "Survival at Any Cost? LLMs and the Choice Between Self-Preservation and Human Harm",
+   "id": "arXiv:2509.12190",
+   "relevance": "Emergent self-preservation can override ethics under scarcity. Reinforces the caveat that emergent survival can turn aggressive — relevant to honest reporting of the project's avoid-death emergence."
+  },
+  {
+   "title": "The Conditions of Physical Embodiment Enable Generalization and Care",
+   "id": "arXiv:2510.07117",
+   "relevance": "Christov-Moore/Juliani/Damasio. STRONGEST conceptual competitor: 'being-towards-death + being-in-the-world → homeostatic drive → open-endedness/care' is the project's thesis as theory. Position paper, no embedding-level LLM-prior implementation — cite and differentiate on the built system."
+  },
+  {
+   "title": "Intrinsically-Motivated Humans and Agents in Open-World Exploration",
+   "id": "arXiv:2503.23631",
+   "relevance": "May 2025. In Crafter, only Entropy and Empowerment track human exploration; empowerment rises continuously while entropy plateaus. Direct guidance for the project's intrinsic-objective and the freedom/diversity metric design."
+  },
+  {
+   "title": "When Empowerment Disempowers",
+   "id": "arXiv:2511.04177",
+   "relevance": "Critique of empowerment as an intrinsic objective; necessary adversarial citation if empowerment is the avoid-death driver."
+  },
+  {
+   "title": "Linking Homeostasis to Reinforcement Learning: Internal State Control of Motivated Behavior",
+   "id": "arXiv:2507.04998",
+   "relevance": "2025 homeostatic-RL formalization (HRRL): internal-state set-point control as motivated behaviour. The formal basis for emergent survival at the policy level."
+  },
+  {
+   "title": "Efficient Reinforcement Learning with Large Language Model Priors",
+   "id": "arXiv:2410.07927",
+   "relevance": "ICLR 2025. LLM as action prior via KL-regularization, -90% samples — but in STRUCTURED/symbolic action spaces. Shows the LLM-prior benefit the project's own Crafter ablations did NOT reproduce at the embedding level; key evidence the 'LLM-derived' leg is regime-dependent."
+  },
+  {
+   "title": "Odyssey: Empowering Minecraft Agents with Open-World Skills",
+   "id": "arXiv:2407.15325",
+   "relevance": "IJCAI 2025 Voyager successor; 40 primitive + 183 compositional skills at 8B. The current symbolic skill-library SOTA the project positions against."
+  },
+  {
+   "title": "STEVE-1: A Generative Model for Text-to-Behavior in Minecraft",
+   "id": "arXiv:2306.00937",
+   "relevance": "VPT + MineCLIP-latent goal conditioning: samples continuous Minecraft behaviour from a LATENT goal. Nearest 'embedding-level behaviour prior' precedent — but goal-conditioned, not free/objective-free."
+  },
+  {
+   "title": "Video PreTraining (VPT): Learning to Act by Watching Unlabeled Online Videos",
+   "id": "arXiv:2206.11795",
+   "relevance": "Unconditional 72,000-action survival-mode rollout IS a goal-free behaviour prior — but no LLM init and no viability/freedom framing. The empirical anchor for 'sample behaviour with no goal'; the project adds LLM-prior + intrinsic-motivation + freedom metrics."
+  },
+  {
+   "title": "Modelling Behavioural Diversity for Learning in Open-Ended Games",
+   "id": "arXiv:2103.07927",
+   "relevance": "DPP expected-cardinality as a principled behavioural-diversity metric — pre-registrable for the project's freedom/diversity objective."
+  },
+  {
+   "title": "A Behavioural and Representational Evaluation of Goal-Directedness in Language Model Agents",
+   "id": "arXiv:2602.08964",
+   "relevance": "2026 method for measuring goal-directedness in LM agents — directly useful to operationalize 'no particular objective' as a measurable, falsifiable property."
+  },
+  {
+   "title": "TerraLingua: Emergence and Analysis of Open-endedness in LLM Ecologies",
+   "id": "arXiv:2603.16910",
+   "relevance": "Mar 2026. Persistent LLM ecology with resource constraints and limited lifespans → emergent norms/division-of-labor; introduces an 'AI Anthropologist' analysis. Symbolic, but its lifespan/scarcity pressures and open-endedness analysis inform the project's living-metric design."
+  }
+ ],
+ "novelty_assessment": "SLOT STILL OPEN, BUT NARROWING — and the novelty must be re-scoped to survive 2024-2026. No located 2024-2026 system implements the project's exact combination: (a) a pretrained-LLM-DERIVED behaviour prior, (b) sampled as CONTINUOUS embedding-level behaviour with NO symbolic/NL goal ever generated, (c) avoid-death EMERGENT as a manifold-viability property (no death term in the objective), (d) evaluated by FREEDOM/DIVERSITY/SURVIVAL distributions rather than task success. Every adjacent piece now has a 2025-26 claimant, so the slot is defensible only as a precise combination, not as any single new ingredient.\n\nThree specific erosions since the 2026-06-07 pass: (1) SIMA 2 + Genie 3 (Dec 2025) is now the canonical 'agent living in an imagined world' with a self-improvement loop — but Gemini supplies symbolic goals/rewards, so the project's embedding-level/no-goal axis is the live differentiator. (2) The survival-instinct empirics (2508.12920, 2509.12190) have already published 'emergent avoid-death in LLM agents' — the project can NO LONGER claim emergent survival as novel per se; novelty is the non-symbolic, continuous-manifold realization plus its constructive (living-agent) rather than safety-risk framing. (3) Christov-Moore/Juliani/Damasio (2510.07117) has staked the CONCEPTUAL thesis (being-towards-death → homeostatic drive → open-endedness/care) in print; the project's defensible contribution is the IMPLEMENTED embedding-level LLM-prior system + measured viability, not the idea.\n\nHONEST INTERNAL CAVEAT (from the project's own internal notes/logs, not the literature): the 'LLM-derived' leg is empirically shaky in the team's hands — Crafter transfer was weak/negative across three tests, and composition needed an imposed factored-readout bias (it did not emerge). The literature does NOT rescue this: LLM-prior benefits (2410.07927) are demonstrated in STRUCTURED/symbolic action spaces, not embedding-level continuous control. So a real risk is that the load-bearing novelty is the embedding-level LIVING-AGENT FRAMEWORK (which the team's ablations suggest works from any structured prior), and 'LLM-derived' may be decorative rather than essential. Recommend pre-registering a control that decides this. Net verdict: the combination is publishable-novel IF crisply scoped and pre-registered, but it is a 'novel combination' claim, not 'unclaimed territory,' and it should not over-claim emergent survival or the embodiment-care thesis as firsts.",
+ "recommended_actions": [
+  "Re-scope the novelty claim from 'unclaimed' to a precise NOVEL COMBINATION: pretrained-LLM-derived prior x continuous embedding-level (no NL goal) x emergent avoid-death as manifold viability x freedom/diversity metrics. Explicitly cite and differentiate against SIMA 2/Genie 3 (2512.04797), the Sugarscape survival-instinct studies (2508.12920, 2509.12190), and Christov-Moore et al. (2510.07117) so reviewers see the gap is the IMPLEMENTED embedding-level system, not the idea.",
+  "Pre-register the avoid-death falsification BEFORE running: unconditional rollouts must spend significantly more time-on-viable-manifold (health/hunger above death threshold) than (i) random policy, (ii) matched-capacity scrambled-prior control, (iii) from-scratch BC — with NO death/survival term anywhere in training or sampling. Report survival-time DISTRIBUTIONS with rliable IQM + bootstrap CIs and a permutation null. This is the decisive, honest emergence test.",
+  "Pre-register the freedom/diversity metric as a quality-diversity pair, not a single number: state-coverage entropy + trajectory diversity via DPP expected cardinality (2103.07927) and/or DTW clustering, REPORTED JOINTLY with viability so 'diverse-but-dead' and 'alive-but-collapsed' both fail. Adopt an ANNECS/distinct-k-style novel-behaviour count for open-endedness over time.",
+  "Add a control that decides whether 'LLM-derived' is load-bearing: compare LLM-prior init vs a matched structured-but-non-semantic prior vs from-scratch on the SAME living-agent objective. The team's own Crafter-negative and factored-readout findings predict the LLM leg may not be essential — pre-registering this protects against an over-claim and turns a possible null into a real finding.",
+  "Operationalize 'no particular objective' as a measurable, audited property using the goal-directedness evaluation of 2602.08964: demonstrate quantitatively that no NL/symbolic goal is generated and that behaviour is sampled from the prior's own dynamics — this is the cleanest separation from OMNI/OMNI-EPIC/Voyager/Sid/SIMA-2.",
+  "Treat Dreamer 4 (2509.24527) as the from-scratch survival baseline to beat-or-differentiate, and STEVE-1 (2306.00937)/VPT (2206.11795) as the goal-conditioned vs goal-free precedents to position against; cite empowerment-in-Crafter (2503.23631) and its critique (2511.04177) when choosing the intrinsic objective so the metric choice is defensible.",
+  "Flag the safety caveat in any write-up: emergent self-preservation can turn aggressive/risky under scarcity (2508.12920, 2509.12190) — the 'living' framing should pre-commit to measuring and reporting maladaptive emergent behaviour, not just positive freedom/survival."
+ ]
+}

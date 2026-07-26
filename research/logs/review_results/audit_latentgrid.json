@@ -1,0 +1,36 @@
+{
+ "verdicts": [
+  {"claim": "The hidden mode is PROVABLY absent from the observation", "verdict": "CONFIRMED",
+   "evidence": "mode touches the env only via outcome (latentgrid.py:109), never _obs(); survival decay mode-independent; policy never reads env.mode. Empirical (re-run): forced-mode rollouts byte-identical across all 4 modes 50/50 trials (obs+state+pos+dir+grid); pre-evidence prev_outcome zero 0/1707; raw first-obs probe 0.167; NEW full-raw-input pre-evidence episode-split probe 0.253 ~ chance (n=2566). Theoretical RNG-stream coupling (mode and layout share env RNG) empirically dead.",
+   "refs": ["proto/latentgrid.py:50-61,107-117", "proto/_audit_item6.py"]},
+  {"claim": "Probe split is episode-level (no step-level leakage)", "verdict": "CONFIRMED",
+   "evidence": "grouped_probe splits on unique episode ids 70/30 (recurrent_probe.py:33-43); probe runs only on episodes held out from model training (run_latent.py:46-49). Minor: feature standardization pools probe-train+test rows (label-free transductive quirk, applied identically to nulls).",
+   "refs": ["proto/recurrent_probe.py:33-52", "proto/run_latent.py:46-49"]},
+  {"claim": "'Retained 0.998' computed where previous outcome genuinely absent from input", "verdict": "CONFIRMED",
+   "evidence": "retain = post & |prev_outcome|==0 (recurrent_probe.py:150); inputs at t are (obs_t, prev_action_t, prev_outcome_t) only; verified 8297/8297 retain steps evidence-free; with prev_outcome=0 the remaining channels carry zero mode info, so high decode = GRU memory.",
+   "refs": ["proto/recurrent_probe.py:73-78,148-151"]},
+  {"claim": "Permutation null constructed correctly at episode level", "verdict": "PARTIAL",
+   "evidence": "Per-episode iid uniform mode resample matches the generative null exactly — valid. Quirks: (a) null iterations use different probe-split seeds than the real statistic (mild exchangeability break, negligible); (b) run_latent.py:77-82 prints the pooled p-bound UNCONDITIONALLY (never asserts worst_real > null_max first) and pools nulls across seeds (nonstandard, conservative given the comparison holds; valid per-seed bound 1/151 each x 3 independent seeds).",
+   "refs": ["proto/recurrent_probe.py:164-176", "proto/run_latent.py:77-82"]},
+  {"claim": "No-outcome ablation control sound", "verdict": "CONFIRMED",
+   "evidence": "Zeroes prev_outcome at training AND probe time; control doubles as leak detector (any obs/action leak would still decode above chance).",
+   "refs": ["proto/recurrent_probe.py:91-98,117-124"]},
+  {"claim": "Headline numbers (0.998/0.235/0.228/0.991/p<0.0022)", "verdict": "CONFIRMED-BY-INDEPENDENT-REPRO",
+   "evidence": "Audit found no committed run artifact (numbers were prose-only). The review's own independent 3-seed reproduction (logs/item6_repro.log, 2026-06-10) matches exactly: post 0.998+-0.002, pre 0.235+-0.028, obs 0.228+-0.059, retained 0.998+-0.002, use 0.991+-0.006, p<0.0022, ablation collapses.",
+   "refs": ["logs/item6_repro.log"]},
+  {"claim": "Handover framing honest", "verdict": "CONFIRMED",
+   "evidence": "Substantively this is standard belief-state filtering of a 2-bit latent fully revealed by a single one-hot observation (meta-RL 101); HANDOVER's own 'does NOT show' framing concedes exactly this. Residual: the in-code verdict string 'EMERGENT INFERRED MEANING' is more grandiose than the prose.",
+   "refs": ["HANDOVER.md:136-152", "proto/recurrent_probe.py:178-191"]}
+ ],
+ "major_findings": [
+  {"title": "Meta-RL-101 belief filtering, near-guaranteed to pass; value = confound elimination only", "severity": "medium",
+   "detail": "Latent is 2 bits, uniform, constant per episode, fully revealed by the first successful use (outcome one-hot at mode index, verified 1170/1170). 0.998 decode is the expected result for any functional GRU. Item 6 should be read as 'the item-3 obs-readout confound is structurally eliminated and the mechanism works in the trivial case' - the interesting claims live in items 7-12."},
+  {"title": "Headline numbers had no committed run artifact", "severity": "medium",
+   "detail": "Resolved by the review's reproduction (logs/item6_repro.log, committed). Future runs should commit their logs."},
+  {"title": "run_latent.py prints pooled p-bound unconditionally", "severity": "low",
+   "detail": "Lines 77-82 print 'p < 1/(total_null+1)' without asserting worst_real > null_max; gate the print."},
+  {"title": "Probe machinery quirks (transductive standardization; per-iteration split seeds)", "severity": "low",
+   "detail": "Immaterial at 0.998-vs-0.25 effect sizes; matters if grouped_probe is reused for closer calls (item 7/9 cross-decodes ~0.6-0.8)."}
+ ],
+ "notes": "Re-run of the audit killed by the 2026-06-10 connection outage. Method: full code read + cheap empirical checks re-run this session (byte-identity, raw-input probes, mask verification). Training not re-run by the auditor; the independent reproduction supplies the numbers."
+}

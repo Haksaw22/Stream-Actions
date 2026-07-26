@@ -1,0 +1,47 @@
+
+[latent] seed 0: collecting 500 episodes ...
+[latent] train 350 / held-out 150 episodes ...
+  recur it 1000/3000 mse 0.0009
+  recur it 2000/3000 mse 0.0006
+  recur it 3000/3000 mse 0.0005
+  seed 0 [full           ]: mode_post=0.996 (pre 0.267, retained 0.995), obs_post=0.145, use_post=0.991 (pre 0.243)
+  recur it 1000/3000 mse 0.0009
+  recur it 2000/3000 mse 0.0006
+  recur it 3000/3000 mse 0.0004
+  seed 0 [no_outcome_ctrl]: mode_post=0.192 (pre 0.151, retained 0.186), obs_post=0.146, use_post=0.299 (pre 0.264)
+
+[latent] seed 1: collecting 500 episodes ...
+[latent] train 350 / held-out 150 episodes ...
+  recur it 1000/3000 mse 0.0008
+  recur it 2000/3000 mse 0.0009
+  recur it 3000/3000 mse 0.0003
+  seed 1 [full           ]: mode_post=0.999 (pre 0.199, retained 1.0), obs_post=0.263, use_post=0.998 (pre 0.295)
+  recur it 1000/3000 mse 0.0008
+  recur it 2000/3000 mse 0.0009
+  recur it 3000/3000 mse 0.0003
+  seed 1 [no_outcome_ctrl]: mode_post=0.256 (pre 0.254, retained 0.245), obs_post=0.262, use_post=0.222 (pre 0.288)
+
+[latent] seed 2: collecting 500 episodes ...
+[latent] train 350 / held-out 150 episodes ...
+  recur it 1000/3000 mse 0.0011
+  recur it 2000/3000 mse 0.0009
+  recur it 3000/3000 mse 0.0002
+  seed 2 [full           ]: mode_post=1.0 (pre 0.239, retained 1.0), obs_post=0.276, use_post=0.983 (pre 0.219)
+  recur it 1000/3000 mse 0.0012
+  recur it 2000/3000 mse 0.0008
+  recur it 3000/3000 mse 0.0002
+  seed 2 [no_outcome_ctrl]: mode_post=0.256 (pre 0.244, retained 0.264), obs_post=0.277, use_post=0.224 (pre 0.212)
+
+=== summary over 3 seeds (mean +- sd); chance = 0.25 ===
+metric                              FULL model     no-outcome ctrl
+mode decode pre                   0.235+-0.028        0.216+-0.046
+mode decode POST                  0.998+-0.002        0.235+-0.030
+mode RETAINED(prevout=0)          0.998+-0.002        0.232+-0.033
+obs-only POST (ctrl)              0.228+-0.059        0.228+-0.059
+use-correct pre                   0.252+-0.032        0.255+-0.032
+use-correct POST                  0.991+-0.006        0.248+-0.036
+
+significance: worst real POST-decode 0.996 vs max of 450 episode-permuted nulls 0.419  => p < 0.0022
+
+VERDICT: the FULL model infers the hidden mode from history (POST >> pre, retained without the mode in-input, obs-only ~chance); the NO-OUTCOME control cannot (all ~chance) -> the meaning is inferred from (use->outcome) evidence, not an artifact.
+

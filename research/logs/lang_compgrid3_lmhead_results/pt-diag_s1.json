@@ -1,0 +1,44 @@
+{
+ "seen_joint": 0.8235294117647058,
+ "held_joint": 0.8,
+ "held_fk": [
+  0.9,
+  0.85,
+  1.0
+ ],
+ "n_held": 20,
+ "n_seen": 17,
+ "chance_joint": 0.037,
+ "curve": [
+  {
+   "step": 300,
+   "seen_joint": 0.5882352941176471,
+   "held_joint": 0.75
+  },
+  {
+   "step": 600,
+   "seen_joint": 0.7647058823529411,
+   "held_joint": 0.8
+  },
+  {
+   "step": 900,
+   "seen_joint": 0.8235294117647058,
+   "held_joint": 0.7
+  },
+  {
+   "step": 1200,
+   "seen_joint": 0.8235294117647058,
+   "held_joint": 0.8
+  },
+  {
+   "step": 1500,
+   "seen_joint": 0.8235294117647058,
+   "held_joint": 0.8
+  }
+ ],
+ "cell": "pt-diag",
+ "seed": 1,
+ "sub": "pt",
+ "heldset": "diag",
+ "wall_s": 476.4
+}

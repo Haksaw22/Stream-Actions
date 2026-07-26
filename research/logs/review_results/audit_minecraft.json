@@ -1,0 +1,148 @@
+{
+ "verdicts": [
+  {
+   "claim": "(a) Camera quantizer matches VPT's CameraQuantizer BIT-FOR-BIT (mu_law, mu=10, maxval=10, binsize=2)",
+   "verdict": "CONFIRMED",
+   "evidence": "Independently reproduced against verbatim VPT lib/actions.py CameraQuantizer.discretize (fetched from openai/Video-Pre-Training main): 0 bin differences over a 2,000,001-point dense grid on ±15° AND over the full contractor-reachable input lattice k×0.15° (k∈[-4000,4000]); dequantize vs undiscretize max |diff| 8.9e-16. The formula is algebraically identical: clip→/maxval→sign·log1p(mu·|x|)/log1p(mu) is VPT's sign·log(1+mu|x|)/log(1+mu) with round((v+1)/2·(n_bins−1)) ≡ round((v·maxval+maxval)/binsize) for n_bins=11/maxval=10/binsize=2; both use banker's rounding (np.round vs Python round). Runtime params verified: VPT agent.py ACTION_TRANSFORMER_KWARGS = camera_binsize=2, camera_maxval=10, camera_mu=10, scheme=mu_law (overriding the lib default mu=5/linear), matching CAMERA_MU=10.0 (env_spec.py:55) and CAMERA_MAXVAL=10.0 (vpt_actions.py:26). Footnote: at EXACT mathematical bin-edge ties, last-ulp float differences (math.log1p vs np.log(1+x), different op ordering) can flip a bin — 1 of 10 constructed tie-boundary inputs flipped (bin 0 vs 1 at −7.654728°). Measure-zero on real data (0 diffs on the contractor lattice), so 'bit-for-bit' is honest in practice but not a mathematical guarantee at edges.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/vpt_actions.py:34-47",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/env_spec.py:52-55",
+    "VPT lib/actions.py:82-102 (CameraQuantizer.discretize/undiscretize)",
+    "VPT agent.py:40-45 (ACTION_TRANSFORMER_KWARGS)"
+   ]
+  },
+  {
+   "claim": "(b) VPT contract verified: 8641 buttons, 121 camera, mixed-radix, inventory round-trips",
+   "verdict": "PARTIAL",
+   "evidence": "CONFIRMED parts: cardinalities 8641/121 match VPT exactly; I emulated VPT's actual BUTTONS_COMBINATION_TO_IDX (itertools.product over action_mapping.py BUTTONS_GROUPS + camera meta ['none','camera'] + appended 'inventory') and found 0 mismatches over ALL 8640 combos vs env_spec.buttons_to_index, with inventory=8640 in both — the buttons mixed-radix is EXACTLY VPT's enumeration, not just same-cardinality. Inventory round-trip verified (env_spec self-test ran green; buttons_to_index({'inventory':1})==8640; the old P2 asymmetry is fixed despite HANDOVER §2 item 8 still listing it as open). REFUTED parts: (1) the camera JOINT index is TRANSPOSED vs VPT — ours = yaw_bin·11+pitch_bin (env_spec.py:94 with vpt_actions.py:70-72 passing bx=quantize(cam[0]=pitch)), VPT = pitch_bin·11+yaw_bin (action_mapping.py:136-145 product(camera_x,camera_y)); measured 110/121 indices differ. Internally self-consistent, but any pretrained-VPT-weight interchange or index-level comparison with VPT data is broken. (2) Simultaneous-press semantics diverge from VPT's factored_buttons_to_groups (action_mapping.py:88-99): forward+back → VPT 'none' vs ours 'forward'; left+right → VPT 'none' vs ours 'left'; sprint+sneak → VPT sneak (later wins) vs ours sprint; multiple hotbar keys → VPT highest wins vs ours lowest (vpt_actions.py:53-58 breaks on first). (3) inventory does NOT force the camera index to the null bin as VPT does (action_mapping.py:200-208): ours returns (8640, camera_idx=108) for inventory+camera-move where VPT gives (8640, 60) — measured.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/env_spec.py:34-100",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/vpt_actions.py:51-77",
+    "VPT lib/action_mapping.py:19-28,88-99,127-145,179-213"
+   ]
+  },
+  {
+   "claim": "(c) P0 whitening + scramble-guard bugs fixed",
+   "verdict": "CONFIRMED",
+   "evidence": "Code-level: fit_whitening (heads.py:36-48, eigh-based Σ^{-1/2}, eps-regularized, correct symmetric-inverse-sqrt math), 'whitened' guard buffer + set_whitening (heads.py:80-88), train_mc fits it post-training before the checkpoint (train_mc.py:101-110, in eval mode), and recurrent/single-step fit_whitening_ wrappers exist (recurrent.py:91-99, substrate.py:110-117). Scramble guard: MCConfig.__post_init__ raises unless scramble⇒freeze_state_proj (substrate.py:46-52). Operationally verified locally: substrate smoke prints 'arm B: … whitened=1' and 'scramble guard fires'; the full chain (_pipeline_smoke + substrate + recurrent smokes, which assert whitened==1, whiten≠eye, and that MCConfig(scramble=True,freeze_state_proj=False) raises) exited 0. CAVEAT (new finding, not in the handover): the fix's PLACEMENT is suspect — set_whitening is installed into Arm B's forward decode path AFTER training, but dec_buttons/dec_camera were trained against the un-whitened _w. Installing whitening changes the saved model's policy (in a controlled test, argmax action flipped on 100% of inputs after set_whitening). So the saved Arm-B checkpoint does not compute the function whose training loss (13.86→11.45 on the cluster) was reported, and any post-fit Arm-B behavioral evaluation evaluates a function it was never trained as. Whitening should either be active during training or confined to probes.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/heads.py:36-101",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/train_mc.py:101-110",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/substrate.py:46-52,151-163",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/recurrent.py:124-129",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/_pipeline_smoke.py:54"
+   ]
+  },
+  {
+   "claim": "(d) Vendored vpt_json.py raw-json→env-action conversion is faithful to VPT's",
+   "verdict": "REFUTED",
+   "evidence": "Line-by-line vs the fetched original (run_inverse_dynamics_model.py:17-125): KEYBOARD_BUTTON_MAPPING, NOOP_ACTION keys, CAMERA_SCALER=360/2400, dy→camera[0]=pitch / dx→camera[1]=yaw, the (dead-code) >180 guard, and mouse-button handling are all faithful. BUT one silent change is load-bearing: vpt_json.py:42 creates the camera array as np.array([0.0, 0.0]) (float) where the original (run_idm.py:88 AND its NOOP_ACTION) uses np.array([0, 0]) — dtype int64 — so the ORIGINAL truncates camera degrees to integers on element assignment. Verified empirically: dx=3,dy=−4 px → original camera [0,0], vendored [−0.6, 0.45]. Downstream consequence (measured through minerl_action_to_indices): camera_index differs original-vs-vendored on 57.4% of integer mouse-delta pairs in [−60,60]², and the camera_moved flag (hence buttons_index) flips exactly in the dominant 1–6 px micro-movement zone (2–6 px: original → center bin 5/no-move, vendored → bin 6/moved). VPT's own BC reference loader (data_loader.py:14) imports this same int-truncating function, so the labels VPT's pipeline produces are NOT the labels this ingest produces. The vendored version is arguably more physically correct, but the docstring's 'Faithfully copied' (vpt_json.py:3) and the handover's 'vendored VPT's raw→env-action conversion' are false as faithfulness claims, no test compares vendored vs original outputs, and the divergence is nowhere acknowledged. Additional ingest-level divergences from VPT's reference data pipeline (data_loader.py): no scroll-wheel hotbar reconstruction (data_loader.py:99-103 sets hotbar.N from the jsonl 'hotbar' field — ingest only catches keyboard 1-9, so most hotbar-change actions are lost); no attack-stuck filter (data_loader.py:64-95); no GUI cursor compositing (data_loader.py:113-117 — the model cannot see the cursor in GUI frames); null actions kept rather than dropped (data_loader.py:108-112, 'as done in the VPT paper'); resize uses INTER_AREA (ingest.py:155) while VPT explicitly mandates INTER_LINEAR (agent.py:100-103 'do not resize with any function than INTER_LINEAR') — and env.py:25 + MC0_RUNBOOK.md:80 wrongly assert INTER_AREA IS 'VPT's exact resize'; and ingest.py:121-122,148-149 skips the first video frame claiming '(VPT alignment)' while VPT's own loader pairs json line i with video frame i with NO skip (README has no lead-frame statement) — a one-frame obs/action shift vs the reference whose ground truth is unverified.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/vpt_json.py:28-66",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/ingest.py:116-163",
+    "VPT run_inverse_dynamics_model.py:41-125",
+    "VPT data_loader.py:14,64-120",
+    "VPT agent.py:100-103"
+   ]
+  },
+  {
+   "claim": "minecraft/recurrent.py is a single (monolithic) GRU, i.e. per the toy results it will NOT compose",
+   "verdict": "CONFIRMED",
+   "evidence": "recurrent.py:35 `self.gru = nn.GRUCell(cfg.n_embd, state_dim)` — one monolithic 512-dim recurrent state, injected as a single state token (recurrent.py:56-57), updated from the post-attention action-query hidden (recurrent.py:65). No slots, no factored readout. This is exactly the 'single' architecture that scored 0.142 held-out in the item-11/12 disentanglement ladder, so the handover's warning is architecturally accurate. (Whether it composes at MC scale is an extrapolation from the toy, untestable here.) Side note: the attention inside each step IS genuinely causal (vlm/model.py:43-44 hardcodes tril; blk(x, None) only omits the pad mask), so the 'causal attention' docstring is correct.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/recurrent.py:35-66",
+    "C:/Users/<user>/Documents/Coding/VLM/vlm/model.py:42-49"
+   ]
+  },
+  {
+   "claim": "Open P1: latent_actions.py VQ dead-code revival thrash (threshold 1.0 / decay .99 → collapses to 1/16 codes)",
+   "verdict": "CONFIRMED",
+   "evidence": "Reproduced both halves. (1) The repo's own smoke (`python -m minecraft.latent_actions`) prints codes_used=1/16 — exact match to the claim. (2) Quantified the mechanism with corrected instrumentation on IDEAL data (16 well-separated synthetic clusters, 16 codes, batch 8 — the case where all codes should survive): 11–13 of 16 codes are killed-and-re-seeded EVERY step with no convergence after 200 steps; eval-mode usage on the same data only 11/16. Root cause: dead_code_threshold=1.0 with ema_decay=0.99 (latent_actions.py:43-44) means the revival floor (ema set to 1.0, latent_actions.py:103) decays to 0.99<1.0 after a SINGLE batch without a hit (latent_actions.py:92,98) — a code must be selected essentially every batch to live, so the codebook perpetually thrashes and effectively collapses. The bridge is unusable as a latent-action vocabulary until threshold/decay are fixed (e.g. threshold ≪ steady-state usage, or count-based revival cooldown) plus an assert codes_used>1.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/latent_actions.py:43-44,87-103"
+   ]
+  },
+  {
+   "claim": "No other lurking correctness bugs in dataset/train loops (masking, obs/action off-by-one, loss weighting)",
+   "verdict": "PARTIAL",
+   "evidence": "Inside the repo the loops are clean: dataset.py:88-102 slices images/buttons/camera with the SAME window (predicts a_t from o_≤t — VPT BC convention; no internal off-by-one); index table is deterministic and worker-safe; range asserts on indices at load (dataset.py:52-54) and write (ingest.py:96-97); loss is plain summed CE over both heads (recurrent.py:101-106) — equal weighting of a ln(8641)=9.06-nat head and a ln(121)=4.80-nat head is a (documented-by-numbers) choice, and the uniform total 13.86 matches the handover's quoted baseline (smoke reproduces 13.9). Remaining genuine issues: (i) the ingest-vs-VPT label divergences in claim (d) ARE the off-by-one/alignment risks — they live at the data boundary, not in dataset.py; (ii) every training window starts from a ZEROED GRU state mid-episode (recurrent.py:72-74; acknowledged at recurrent.py:9-14) — truncated context, not a silent bug; (iii) Arm-B post-hoc whitening mutates the saved policy (see claim c); (iv) whitening covariance fit on only ~1024 samples for a 768-dim space (train_mc.py:103-107) — eps-regularized but statistically thin for any A-vs-B claim; (v) P3 still open: no input-resolution assert — AdaptiveAvgPool2d (projector.py:29) silently accepts any image size; (vi) P2 still open: state_proj name collision (recurrent.py:36 GRU-state projection vs projector.py:31 privileged projection) — freeze_state_proj correctly targets perception.state_proj (recurrent.py:48-49), foot-gun only; (vii) minor: ingest's coverage loop (ingest.py:159-162) crashes on dict-format inventories (contractor list format is fine); env_spec.py:36 comment 'forward / none / back' misstates the actual none=0/forward=1/back=2 order (code is right).",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/dataset.py:44-102",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/train_mc.py:89-110",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/recurrent.py:9-14,68-78,101-106",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/projector.py:29-32"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "Vendored json→env-action conversion silently 'fixes' VPT's int-truncation — ingested camera labels are NOT VPT's labels",
+   "severity": "high",
+   "detail": "vpt_json.py:42 uses np.array([0.0, 0.0]) where the original (run_inverse_dynamics_model.py:88, also used by VPT's BC reference data_loader.py) uses int64 np.array([0, 0]), which truncates camera degrees to integers. Measured: camera_index differs on 57.4% of integer mouse-delta pairs in [−60,60]²; the camera_moved button bit flips exactly in the very common 1–6 px micro-movement zone (2–6 px: VPT pipeline → no-move/center bin; ours → moved/bin 6). The 'Faithfully copied' docstring and the item-10 'vendored VPT's conversion' claim are false at the output level; no test compares vendored vs original outputs. Decide explicitly: match VPT's reference labels (keep int truncation) or document the deliberate fix — currently it is an unacknowledged silent divergence that contaminates any 'trains on real VPT data like VPT' framing.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/vpt_json.py:28-51",
+    "VPT run_inverse_dynamics_model.py:41-66,86-104",
+    "VPT data_loader.py:14"
+   ]
+  },
+  {
+   "title": "ingest_contractor omits four VPT data-pipeline corrections and mislabels its own choices as 'VPT'",
+   "severity": "high",
+   "detail": "Relative to VPT's reference loader (data_loader.py): (1) no scroll-wheel hotbar reconstruction from the jsonl 'hotbar' field — most real hotbar changes are scroll-based, so hotbar action labels are systematically missing; (2) no attack-stuck filter — clips with stuck attack get wrong attack=1 labels for long prefixes; (3) no GUI cursor compositing — the model cannot see the mouse cursor during inventory/crafting, crippling GUI behavior cloning; (4) null-action frames kept (VPT paper drops them). Also: resize uses INTER_AREA while VPT mandates INTER_LINEAR (agent.py:100-103), yet env.py:25 and MC0_RUNBOOK.md:80 assert INTER_AREA is 'VPT's exact resize' — factually wrong, and it matters for runbook phases 5–6 (running pretrained VPT/IDM weights on these frames); and the skip-first-video-frame '(VPT alignment)' claim (ingest.py:121-122) contradicts VPT's own loader (frame i ↔ json i, no skip; README silent), an unverified one-frame obs/action shift vs the reference.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/ingest.py:116-163",
+    "VPT data_loader.py:64-120",
+    "VPT agent.py:100-103",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/env.py:25-29",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/MC0_RUNBOOK.md:80"
+   ]
+  },
+  {
+   "title": "Camera joint index is TRANSPOSED vs VPT's enumeration (110/121 differ)",
+   "severity": "medium",
+   "detail": "Ours: camera_index = yaw_bin·11 + pitch_bin (env_spec.py:94 with vpt_actions.py:70-72). VPT: pitch_bin·11 + yaw_bin (action_mapping.py product(camera_x, camera_y) where camera_x indexes camera[0]=pitch). Internally consistent (encode/decode are inverses) so from-scratch training is unaffected, but any pretrained-VPT-head reuse, index-level dataset comparison, or 'verified VPT contract' claim about the camera head is wrong. By contrast the BUTTONS joint index matches VPT's BUTTONS_COMBINATION_TO_IDX exactly (0/8640 mismatches + inventory=8640 — verified exhaustively, a genuinely strong result).",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/env_spec.py:90-100",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/vpt_actions.py:67-77",
+    "VPT lib/action_mapping.py:136-145"
+   ]
+  },
+  {
+   "title": "Post-hoc whitening installation changes the trained Arm-B policy (the P0 fix is real but mis-placed)",
+   "severity": "medium",
+   "detail": "train_mc.py fits and INSTALLS whitening into Arm B's forward decode path after training, but dec_buttons/dec_camera were trained against the un-whitened metric. set_whitening therefore mutates the saved model's input→action function (controlled test: argmax action flipped on 100% of inputs after fit on anisotropic hiddens). The reported Arm-B training loss (13.86→11.45 on the A100) belongs to a function the saved checkpoint no longer computes, and any post-fit Arm-B behavioral/closed-loop evaluation is of an untrained-against policy. Fix: whiten during training, or keep whitening probe-only (compare retrieval geometry without routing it through the trained decoders). Also: the whitening covariance is fit on only ~8 batches (~1024 samples for 768 dims) — eps-regularized but thin for any A-vs-B headline.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/train_mc.py:101-110",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/heads.py:84-101"
+   ]
+  },
+  {
+   "title": "Simultaneous-press semantics diverge from VPT on conflicting keys",
+   "severity": "medium",
+   "detail": "VPT's factored_buttons_to_groups: forward+back → none, left+right → none, sprint+sneak → later wins (sneak), multiple hotbar keys → highest wins; inventory also forces the camera index to the null bin. Ours (vpt_actions._minerl_to_groups): first/lower always wins (forward, left, sprint, hotbar.1) and inventory keeps the real camera bin (measured: inventory+5°,5° → (8640, 108) vs VPT (8640, 60)). Real contractor frames do contain conflicting simultaneous presses, so ingested buttons_index diverges from VPT's on those frames. The vpt_actions.py docstring's 'The BUTTON adapter below is exact' is true only for conflict-free inputs.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/vpt_actions.py:51-77",
+    "VPT lib/action_mapping.py:88-99,196-208"
+   ]
+  },
+  {
+   "title": "P1 VQ dead-code revival thrash — confirmed and worse than 'collapses to 1/16': the codebook NEVER stabilizes",
+   "severity": "medium",
+   "detail": "dead_code_threshold=1.0 with ema_decay=0.99 means the revival floor (ema reset to 1.0) decays below threshold after a single batch without a hit, so every code not selected in the CURRENT batch is re-randomized to a batch sample. Measured on ideal 16-separated-cluster data (batch 8, 16 codes): 11–13/16 codes re-seeded every step, indefinitely (200 steps, no convergence); the repo's own smoke reports codes_used=1/16. Until fixed (threshold ≪ expected per-batch usage, or revival cooldown + assert codes_used>1), every latent-action result from this module is meaningless. HANDOVER correctly lists this as open.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/latent_actions.py:43-44,87-103"
+   ]
+  },
+  {
+   "title": "Confirmed-good items (for balance)",
+   "severity": "low",
+   "detail": "The camera quantizer bit-for-bit claim reproduces exactly (0 diffs over 2M dense points ±15° and the contractor-reachable lattice; only exact tie-edge ulp flips possible — measure-zero). The buttons mixed-radix is exactly VPT's joint enumeration (exhaustive 0/8640 + inventory=8640). Inventory round-trips (the old P2 asymmetry is fixed in code despite stale HANDOVER §2 item-8 text). P0 whitening-fit + scramble-guard code paths exist and all smokes pass locally (env_spec, vpt_actions, ingest self-tests + _pipeline_smoke + substrate + recurrent, exit 0; 'whitened=1', 'scramble guard fires'). recurrent.py is a single monolithic GRUCell as the handover warns. dataset.py has no internal obs/action off-by-one; uniform-loss baseline 13.86 = ln(8641)+ln(121) checks out. Minor open items: no input-resolution assert (P3), state_proj name collision (P2, freeze targets the correct module), ingest coverage loop would crash on dict-format inventories, env_spec.py:36 fore_back comment misstates the order the code actually uses.",
+   "refs": [
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/env_spec.py:61-118",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/recurrent.py:35",
+    "C:/Users/<user>/Documents/Coding/VLM/minecraft/dataset.py:88-102"
+   ]
+  }
+ ],
+ "notes": "Method: read all listed minecraft/*.py + HANDOVER §2 + MC0_RUNBOOK; fetched the ORIGINAL VPT sources from openai/Video-Pre-Training main (lib/actions.py, lib/action_mapping.py, run_inverse_dynamics_model.py, agent.py, data_loader.py) and compared line-by-line; then ran adversarial local experiments (Python 3.11 + numpy/torch on the dev box): (1) verbatim-VPT CameraQuantizer vs vendored quantizer over 2M-point ±15° grid, the contractor-reachable 0.15°-lattice, and constructed tie boundaries; (2) exhaustive emulation of VPT's BUTTONS_COMBINATION_TO_IDX (8640 combos + inventory) vs env_spec; (3) camera-joint-index transposition check (110/121 differ); (4) original-vs-vendored json_action_to_env_action over [−60,60]² integer mouse deltas (57.4% camera_index divergence; int64 truncation confirmed); (5) VQ revival instrumentation on ideal separated clusters (11–13/16 codes re-seeded per step; repo smoke = 1/16 used); (6) post-hoc whitening mutation test on Arm B (100% argmax flips); (7) ran all repo self-tests/smokes green (env_spec, vpt_actions, ingest, latent_actions, _pipeline_smoke, substrate, recurrent — exit 0). Big picture: the two headline verification claims are HALF right — the quantizer and the buttons enumeration are genuinely exact (better than I expected to find), but the end-to-end 'trains on real VPT data with a verified/vendored VPT adapter' narrative overstates: the actual ingested labels diverge from VPT's reference pipeline at the json-conversion dtype, the conflict-resolution semantics, the camera joint index, the hotbar/attack/cursor/null handling, the resize kernel, and possibly a one-frame alignment shift. None of this invalidates the substrate's own training (its labels are self-consistent), but every claim of VPT-faithfulness beyond the quantizer + buttons enumeration should be retracted or re-verified, and Arm-B post-fit evaluations should not be trusted until the whitening placement is fixed. Audit scripts left at C:/Users/<user>/AppData/Local/Temp/vpt_src/ (audit_camera.py, audit_buttons.py, audit_vq.py, audit_vq2.py) alongside the downloaded VPT sources."
+}

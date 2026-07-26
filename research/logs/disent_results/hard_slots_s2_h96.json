@@ -1,0 +1,10 @@
+{
+ "mode": "hard_slots",
+ "seed": 2,
+ "hidden": 96,
+ "seen_joint": 0.872,
+ "held_joint": 0.828,
+ "cross1": 0.992,
+ "cross2": 0.993,
+ "wall_s": 1302.5
+}

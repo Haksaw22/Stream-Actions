@@ -1,0 +1,19 @@
+[d3] soft_slots seed 0 h96: collecting ...
+  d3[soft_slots] it 1000/4000 mse 0.0077
+  d3[soft_slots] it 2000/4000 mse 0.0029
+  d3[soft_slots] it 3000/4000 mse 0.0013
+  d3[soft_slots] it 4000/4000 mse 0.0007
+[d3] DONE soft_slots s0: seen 0.5 HELD 0.605 cross [0.988, 0.993, 0.992] (n_held 86) (3209.9s)
+[d3] soft_slots seed 1 h96: collecting ...
+  d3[soft_slots] it 1000/4000 mse 0.0062
+  d3[soft_slots] it 2000/4000 mse 0.0024
+  d3[soft_slots] it 3000/4000 mse 0.0017
+  d3[soft_slots] it 4000/4000 mse 0.0008
+[d3] DONE soft_slots s1: seen 0.533 HELD 0.506 cross [0.983, 0.995, 0.978] (n_held 79) (2702.0s)
+[d3] soft_slots seed 2 h96: collecting ...
+  d3[soft_slots] it 1000/4000 mse 0.0083
+  d3[soft_slots] it 2000/4000 mse 0.0030
+  d3[soft_slots] it 3000/4000 mse 0.0013
+  d3[soft_slots] it 4000/4000 mse 0.0008
+[d3] DONE soft_slots s2: seen 0.524 HELD 0.744 cross [0.993, 0.979, 0.988] (n_held 86) (2355.6s)
+[d3] ALL COMBOS IN ARGLIST COMPLETE

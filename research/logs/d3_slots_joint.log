@@ -1,0 +1,19 @@
+[d3] slots_joint seed 0 h96: collecting ...
+  d3[slots_joint] it 1000/4000 mse 0.0008
+  d3[slots_joint] it 2000/4000 mse 0.0001
+  d3[slots_joint] it 3000/4000 mse 0.0001
+  d3[slots_joint] it 4000/4000 mse 0.0000
+[d3] DONE slots_joint s0: seen 0.957 HELD 0.953 cross [0.999, 0.994, 0.998] (n_held 86) (3001.3s)
+[d3] slots_joint seed 1 h96: collecting ...
+  d3[slots_joint] it 1000/4000 mse 0.0006
+  d3[slots_joint] it 2000/4000 mse 0.0001
+  d3[slots_joint] it 3000/4000 mse 0.0000
+  d3[slots_joint] it 4000/4000 mse 0.0001
+[d3] DONE slots_joint s1: seen 0.913 HELD 0.924 cross [0.995, 0.995, 0.997] (n_held 79) (2471.7s)
+[d3] slots_joint seed 2 h96: collecting ...
+  d3[slots_joint] it 1000/4000 mse 0.0009
+  d3[slots_joint] it 2000/4000 mse 0.0001
+  d3[slots_joint] it 3000/4000 mse 0.0001
+  d3[slots_joint] it 4000/4000 mse 0.0000
+[d3] DONE slots_joint s2: seen 0.905 HELD 0.977 cross [0.998, 0.992, 0.997] (n_held 86) (2505.7s)
+[d3] ALL COMBOS IN ARGLIST COMPLETE

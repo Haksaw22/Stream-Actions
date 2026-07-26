@@ -1,0 +1,10 @@
+{
+ "mode": "single",
+ "seed": 1,
+ "hidden": 96,
+ "seen_joint": 0.922,
+ "held_joint": 0.156,
+ "cross1": 0.713,
+ "cross2": 0.684,
+ "wall_s": 1234.4
+}

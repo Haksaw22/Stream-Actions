@@ -1,0 +1,105 @@
+{
+ "summary": "Literature review for the gridworld belief-state compositionality findings (i)-(iv). All claimed prior-art anchors exist and were verified with arXiv IDs via web search. The landscape: (a) 'monolithic models fail held-out factor combinations' is well established in generative/supervised vision (Montero et al. NeurIPS 2022; Schott et al. ICLR 2022-era benchmarks; 2023-2025 visual world-model benchmarks); (b) 'representations factorize/linearize anyway without slots' is established (Saanum et al. 2024 'entangled yet compositional'; Johnston & Fusi, Nature Comms 2023); (c) 'modular/slotted recurrence helps OOD factor changes' is the founding claim of RIMs and its descendants (SlotSSMs NeurIPS 2024, Structured World Belief ICML 2021, SOLD ICML 2025); (d) the headline 'emergent disentanglement fails — explicit factor-level inductive bias is load-bearing' is strongly anticipated by Locatello et al. 2019 (unsupervised disentanglement impossible without inductive bias), Mittal/Bengio/Lajoie 2022 (learned routing fails to specialize; ground-truth-routed modular >> learned-routed modular >> monolithic — the same qualitative ordering as the project's 0.87 hard-routed > 0.56 learned > 0.14 monolithic), and Wiedemer et al. 2023/2024 (theory: compositional generalization provably requires structural conditions on the DECODER/readout, not just the representation). Schug et al. ICLR 2024 gives the counterpoint: conditions under which modules ARE identifiable from data. No prior work was found that runs this exact dissociation — representational factorization vs behavioral recombination, and readout-vs-recurrence localization — in a recurrent belief state under partial observability; the closest survey (Vegner et al., ACL 2025) explicitly names the behavior-vs-representation systematicity link as an open gap.",
+ "works": [
+  {
+   "title": "Recurrent Independent Mechanisms (Goyal et al., ICLR 2021)",
+   "id": "arXiv:1909.10893",
+   "relevance": "The canonical 'separate recurrent slots + attention competition' architecture the project's RIMs-style control replicates. Claims modular recurrence improves generalization when factors of variation shift; the project's finding (iv) — that softmax-competition slots do NOT compose without a per-factor readout — directly stress-tests and partially contradicts the RIMs narrative on a recombination (rather than robustness) axis. RIMs never tests zero-shot recombination of hidden factor values in a belief-tracking POMDP."
+  },
+  {
+   "title": "Is a Modular Architecture Enough? (Mittal, Bengio, Lajoie, NeurIPS 2022)",
+   "id": "arXiv:2206.02713",
+   "relevance": "CLOSEST PRIOR WORK to finding (iv). Systematically compares Monolithic, Modular (learned routing), Modular-op, and GT-Modular (ground-truth routing) on synthetic rule-based tasks (incl. recurrent ones); finds learned routing fails to specialize and GT-routing is load-bearing — same qualitative ordering as the project's 0.14/0.56/0.87. Any paper must position against this; the delta is partial observability (temporal belief integration), behavioral RL-style readout, and the readout-vs-recurrence dissociation rather than routing-vs-no-routing."
+  },
+  {
+   "title": "Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations (Locatello et al., ICML 2019)",
+   "id": "arXiv:1811.12359",
+   "relevance": "The impossibility result: unsupervised disentanglement is fundamentally impossible without inductive biases on model and data. Establishes the slogan 'disentanglement requires inductive bias' — but for static generative models, not recurrent belief states or behavior. The project's finding (iv) is the behavioral/recurrent analog, so it confirms rather than discovers the slogan."
+  },
+  {
+   "title": "On the Binding Problem in Artificial Neural Networks (Greff, van Steenkiste, Schmidhuber, 2020)",
+   "id": "arXiv:2012.05208",
+   "relevance": "Framework paper predicting exactly the project's failure mode: without binding mechanisms, networks represent feature conjunctions, not composable symbols (segregation/representation/composition). Useful for framing why a monolithic GRU interpolates training combos but cannot recombine. Conceptual anticipation of (i)+(ii), no experiments of this form."
+  },
+  {
+   "title": "Object-Centric Learning with Slot Attention (Locatello et al., NeurIPS 2020)",
+   "id": "arXiv:2006.15055",
+   "relevance": "Canonical slot architecture; claims slots enable generalization to unseen compositions in perception. Prior art for finding (iii) in the perceptual (non-temporal, non-behavioral) regime."
+  },
+  {
+   "title": "Slot State Space Models (Jiang et al., NeurIPS 2024)",
+   "id": "arXiv:2406.12272",
+   "relevance": "The 2024-2026 slotted-recurrence line: maintains state as multiple slot vectors with independent transitions + sparse attention (an SSM successor to RIMs). Evaluates object-centric video/3D reasoning, NOT zero-shot recombination of hidden task factors — leaving the project's specific test unoccupied, but occupying the architecture space."
+  },
+  {
+   "title": "Structured World Belief (Singh et al., ICML 2021)",
+   "id": "arXiv:2107.08577",
+   "relevance": "Object-centric belief states for POMDPs via SMC — the most direct 'modular belief state' prior. Focuses on tracking/filtering quality, not compositional recombination of latent factors; cite to show modular belief states exist but the compositional-behavior question was not asked."
+  },
+  {
+   "title": "VariBAD: Bayes-Adaptive Deep RL via Meta-Learning (Zintgraf et al., ICLR 2020)",
+   "id": "arXiv:1910.08348",
+   "relevance": "Canonical monolithic learned belief state in meta-RL (single latent task embedding). Represents the default the project's finding (i) indicts: the meta-RL belief literature almost never tests held-out combinations of task factors."
+  },
+  {
+   "title": "Lost in Latent Space: Disentangled Models and the Challenge of Combinatorial Generalisation (Montero et al., NeurIPS 2022)",
+   "id": "arXiv:2204.02283",
+   "relevance": "Strong prior art for (i)+(ii) in the generative setting: even highly disentangled VAEs fail on unseen factor combinations, and their encoders map novel combos off-manifold. The project should transplant Montero's diagnostic (is the held-out belief state mis-inferred, or correctly inferred but mis-read-out?) to its GRU — this analysis is a cheap, high-value addition."
+  },
+  {
+   "title": "Compositional Generalization from First Principles (Wiedemer et al., NeurIPS 2023)",
+   "id": "arXiv:2307.05596",
+   "relevance": "Theory: compositional generalization is a property of the data-generating process plus STRUCTURAL conditions on the model (compositional decoder); representation quality alone is insufficient. The identifiability-theory form of 'the factored readout is load-bearing' — for autoencoders, not belief states/behavior."
+  },
+  {
+   "title": "Provable Compositional Generalization for Object-Centric Learning (Wiedemer, Brady et al., ICLR 2024)",
+   "id": "arXiv:2310.05327",
+   "relevance": "Proves autoencoders satisfying decoder structural assumptions + encoder-decoder consistency generalize compositionally. Together with 2307.05596, establishes theoretically that structured readout (decoder) is the necessary bias — the project provides the recurrent/behavioral empirical analog."
+  },
+  {
+   "title": "Discovering Modular Solutions that Generalize Compositionally (Schug et al., ICLR 2024)",
+   "id": "arXiv:2312.15001",
+   "relevance": "The counterpoint to finding (iv): theory + experiments showing module identification from demonstrations IS possible (up to linear transform) under conditions (multiplicative/hypernetwork interactions, compositional support coverage). Gives the project a principled lens for WHY emergence failed in its setting and a concrete rescue experiment (do Schug's conditions hold? if enforced, does learned routing close the 0.56-to-0.87 gap?)."
+  },
+  {
+   "title": "Next State Prediction Gives Rise to Entangled, yet Compositional Representations of Objects (Saanum et al., 2024)",
+   "id": "arXiv:2410.04940",
+   "relevance": "Direct prior art for finding (ii) (inverted emphasis): distributed/monolithic models trained on next-state prediction develop linearly separable 'compositional' object representations without slots, and often match slot models on downstream prediction. The project's contribution is showing such decodable factorization can coexist with chance-level behavioral recombination — i.e., Saanum-style linear separability is not sufficient for compositional behavior."
+  },
+  {
+   "title": "Behavioural vs. Representational Systematicity in End-to-End Models: An Opinionated Survey (Vegner et al., ACL 2025)",
+   "id": "arXiv:2506.04461",
+   "relevance": "Names the exact gap the project fills: benchmarks test behavioral systematicity, mech-interp tests representational systematicity, and the field rarely connects the two causally in one system. Best citation for framing (ii)-vs-(i) as the dissociation result and for arguing the contribution is timely."
+  },
+  {
+   "title": "Abstract Representations Emerge Naturally in Neural Networks Trained to Perform Multiple Tasks (Johnston & Fusi, Nature Communications 2023)",
+   "id": "Nature Comms 14:1040 (2023); bioRxiv 2021.10.20.465187 (no arXiv)",
+   "relevance": "Neuroscience-adjacent prior for finding (ii): factorized/abstract geometry emerges without architectural slots from multi-task training. Strengthens the case that partial emergent factorization is expected — and that the project's news is its behavioral insufficiency, not its existence."
+  },
+  {
+   "title": "SOLD: Slot Object-Centric Latent Dynamics Models (Mosbach et al., ICML 2025)",
+   "id": "arXiv:2410.08822",
+   "relevance": "Representative 2024-2026 slotted recurrent world model for model-based RL (beats DreamerV3/TD-MPC2 on relational manipulation). Shows the slotted-world-model space is active and competitive, but evaluated on task performance/relational reasoning, not held-out factor recombination — supporting the claim that the project's evaluation axis is the underexplored part."
+  },
+  {
+   "title": "DARLA: Improving Zero-Shot Transfer in Reinforcement Learning (Higgins et al., ICML 2017)",
+   "id": "arXiv:1707.08475",
+   "relevance": "Early 'disentangled representation -> zero-shot RL transfer' claim. Useful contrast: DARLA's transfer is domain shift, not combinatorial recombination of latent factors; later work (Montero) undercut the disentanglement-implies-generalization story the project also undercuts in the belief-state regime."
+  },
+  {
+   "title": "Coordination Among Neural Modules Through a Shared Global Workspace (Goyal et al., ICLR 2022)",
+   "id": "arXiv:2103.01197",
+   "relevance": "RIMs-successor with workspace-mediated communication; part of the modular-recurrence family whose routing mechanisms the project's finding (iv) shows are insufficient for recombination. Cite to cover the 'maybe a different communication topology fixes it' objection (or run it as one more control)."
+  }
+ ],
+ "novelty_assessment": "Honest verdict: none of findings (i)-(iv) is individually novel as a qualitative claim, but the specific dissociation-and-localization package has a real, narrow delta that prior work has not occupied. Breakdown: (i) Monolithic-fails-held-out-combos is well established in generative/supervised vision (Montero arXiv:2204.02283; benchmark lines like arXiv:2311.09064, arXiv:2507.07102) and conceptually predicted by Greff's binding-problem analysis (arXiv:2012.05208). Its extension to a recurrent belief state that must integrate evidence over time under partial observability appears undocumented but will be read as expected. (ii) Partial emergent factorization without slots is established (Saanum arXiv:2410.04940; Johnston & Fusi 2023). (iii) Slots-help is the founding claim of RIMs (arXiv:1909.10893) and descendants (SlotSSMs arXiv:2406.12272, SOLD arXiv:2410.08822); matched-capacity controls are good practice, not novelty. (iv) Is the strongest finding but also has the closest prior art: Mittal et al. (arXiv:2206.02713) already showed learned routing fails to specialize and ground-truth routing is load-bearing, with the same monolithic < learned-routed < GT-routed ordering; Locatello (arXiv:1811.12359) established disentanglement-needs-inductive-bias for generative models; Wiedemer et al. (arXiv:2307.05596, arXiv:2310.05327) proved decoder/readout structure is the necessary condition for compositional generalization in autoencoders. So 'factored readout is load-bearing / emergent disentanglement fails' IS already established at the slogan level — in feedforward routing (Mittal), generative models (Locatello), and identifiability theory (Wiedemer). What is NOT established, and is the project's defensible claim: in a partially observed sequential decision setting, (a) decodable factorization of the belief state coexists with chance-level behavioral recombination (a controlled instance of the representation-vs-behavior systematicity gap that the Vegner et al. ACL 2025 survey, arXiv:2506.04461, explicitly flags as open), and (b) the necessary inductive bias localizes to the per-factor READOUT rather than the recurrent partition or the routing competition — RIMs-style slots without assigned readouts fail, which no RIMs/SlotSSM paper tests because they never evaluate held-out factor recombination. As it stands this is a solid workshop paper / strong negative-result contribution; it is one or two experiments short of a main-conference paper, and a reviewer who knows Mittal 2022 and Wiedemer 2023/24 will currently say 'known, in a new costume' unless the readout-vs-recurrence dissociation is sharpened and connected to identifiability conditions.",
+ "recommended_actions": [
+  "Run the missing 2x2 cell if not already done: monolithic GRU + per-factor factored readout (no slot partition). If readout alone recovers composition, the headline sharpens to 'the readout, not the recurrent partition, carries the compositional bias' — a crisp claim absent from Mittal/RIMs/Wiedemer; if both are needed, the interaction is equally quotable. This is the single highest-value experiment.",
+  "Add a Montero-style failure diagnosis on the belief state: for held-out combos, is the GRU state mapped off the factorized manifold (inference failure) or on-manifold but mis-read (readout failure)? This mechanistically links findings (i) and (ii) and differentiates from Saanum et al. (arXiv:2410.04940).",
+  "Position the related-work section explicitly against the three closest anchors: Mittal et al. arXiv:2206.02713 (state what partial observability + temporal evidence integration adds over their feedforward/rule-regression setting), Wiedemer et al. arXiv:2307.05596/2310.05327 (frame the result as the empirical recurrent-behavioral analog of their decoder-structure theorems), and Vegner et al. arXiv:2506.04461 (frame as the controlled behavior-vs-representation dissociation their survey calls for).",
+  "Bridge the supervision gap: sweep how little factor supervision suffices (full per-factor heads -> per-factor auxiliary probe loss only -> contrastive factor signal -> nothing). Test whether Schug et al.'s identifiability conditions (arXiv:2312.15001; compositional support coverage, multiplicative module-interaction) rescue learned routing from 0.56 toward 0.87 — connecting the emergence failure to theory is the strongest path from 'negative result' to 'explanatory result'.",
+  "Add one more RIMs-family routing control (shared global workspace, arXiv:2103.01197) so 'softmax competition does not compose' cannot be dismissed as a single-architecture artifact.",
+  "Escape the single-toy-environment objection: replicate on a second environment with 3+ hidden factors or pixel observations (the project's Minecraft/VPT substrate is the natural candidate), plus Locatello-grade rigor on seeds/variance/capacity sweeps.",
+  "Target venue: as-is, an OOD/compositionality workshop (e.g., NeurIPS workshop) is realistic; with actions 1, 2, and 4 completed, ICLR/NeurIPS main track is plausible with the framing 'representational factorization is not behaviorally load-bearing; assigned readouts are'."
+ ]
+}

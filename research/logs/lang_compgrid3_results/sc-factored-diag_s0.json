@@ -1,0 +1,60 @@
+{
+ "seen_joint": 0.9864864864864865,
+ "held_joint": 0.6666666666666666,
+ "held_fk": [
+  0.8777777777777778,
+  0.9333333333333333,
+  0.8444444444444444
+ ],
+ "n_held": 90,
+ "n_seen": 74,
+ "chance_joint": 0.037,
+ "curve": [
+  {
+   "step": 500,
+   "seen_joint": 0.25675675675675674,
+   "held_joint": 0.06666666666666667
+  },
+  {
+   "step": 1000,
+   "seen_joint": 1.0,
+   "held_joint": 0.6444444444444445
+  },
+  {
+   "step": 1500,
+   "seen_joint": 0.9594594594594594,
+   "held_joint": 0.5666666666666667
+  },
+  {
+   "step": 2000,
+   "seen_joint": 1.0,
+   "held_joint": 0.5666666666666667
+  },
+  {
+   "step": 2500,
+   "seen_joint": 0.9864864864864865,
+   "held_joint": 0.7
+  },
+  {
+   "step": 3000,
+   "seen_joint": 0.9864864864864865,
+   "held_joint": 0.6444444444444445
+  },
+  {
+   "step": 3500,
+   "seen_joint": 0.9864864864864865,
+   "held_joint": 0.6111111111111112
+  },
+  {
+   "step": 4000,
+   "seen_joint": 0.9864864864864865,
+   "held_joint": 0.6666666666666666
+  }
+ ],
+ "cell": "sc-factored-diag",
+ "seed": 0,
+ "sub": "sc",
+ "readout": "factored",
+ "heldset": "diag",
+ "wall_s": 2112.3
+}

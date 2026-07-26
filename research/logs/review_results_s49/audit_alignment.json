@@ -1,0 +1,153 @@
+{
+ "verdicts": [
+  {
+   "claim": "(1a) Sessions 4-5 (3-factor CompGrid law, Lang-CompGrid thread-merge, MC pipeline fixes) were the agreed next steps",
+   "verdict": "CONFIRMED",
+   "evidence": "ON-PLAN. Each item maps 1:1 to the agreed plan and its escalation list: REVIEW-2026-06-10.md sec.6 step 5 explicitly orders the MC pipeline fixes (int-truncation, scroll-hotbar, camera transposition, INTER_LINEAR, whitening placement) and the session-4 commit 909d21f executes exactly that list with measured 0-diff verification; sec.6b 'Next escalations' names '3+ factor versions' and Lang-CompGrid answers sec.5 claim 2's stated open question ('does pretraining-scale in-context machinery change this?'). The 3-factor held-out-order law (sec.6c) sharpens rather than replaces the agreed structure claim.",
+   "refs": [
+    "REVIEW-2026-06-10.md:326-331",
+    "REVIEW-2026-06-10.md:385-388",
+    "REVIEW-2026-06-10.md:277-281",
+    "[internal note]:63-67"
+   ]
+  },
+  {
+   "claim": "(1b) Sessions 6-7 (retraction of the 'pretrained handicap' over-claim, fair LM-head pillar-1 test, living-metrics pilot, slotted MC backbone, VPT training, word-semantics-controls design) were the agreed next steps",
+   "verdict": "CONFIRMED",
+   "evidence": "ON-PLAN, and the discipline is exemplary: session 6 self-retracted a confounded negative (sec.6e), and session 7's fair test (LM-head readout + word-anchored tokens + low data) is the first honest positive for pillar 1 in the mechanism's native regime (pt held 0.76 vs sc 0.00). The living pilot executes REVIEW sec.6 step 6 ('pilot the freedom/diversity metrics in the toys now') on the untouched claim-4 objective; the slotted port and word-semantics-controls design follow the agreed big-moves order recorded at [internal note] line 67. One flag: the pilot's initial 'emergent avoid-death SUPPORTED' framing over-claimed (BC of a goal-scripted forager moves the death term into the demonstrator), but this was self-corrected in STAGE2-PLAN.md sec.0 before any external claim.",
+   "refs": [
+    "REVIEW-2026-06-10.md:522-590",
+    "STAGE2-PLAN.md:9-30",
+    "[internal note]:67-69"
+   ]
+  },
+  {
+   "claim": "(2a) The session-8 re-centering on 'behaviour drawn out of a frozen pretrained LLM's dispositions via obs/action merged into its latent; no reward, no BC' was author-directed",
+   "verdict": "CONFIRMED",
+   "evidence": "The internal note records the author correcting the program's BC/goal drift and choosing 'go STRAIGHT to the latent-merge bridge, LEARNED projector fusing raw obs' ([internal note]:71), and this reading has genuine roots in the FOUNDING design notes: 'LLMs may inherently carry a natural forms of visual ingame character behaviours... relying on transformation/projection into the LLM embedding space' ([design notes]:7). The disposition-first goal is not an invented addition. The deprecations of BC-of-goal-havers and reward are recorded author steers; STAGE2-PLAN's H4/BC framing was legitimately superseded by them.",
+   "refs": [
+    "[internal note]:71",
+    "[design notes]:7",
+    "proto/latent_merge.py:1-25"
+   ]
+  },
+  {
+   "claim": "(2b) The latent-merge PROGRAM (frozen LLM, only a projector trains, actions read as English words from the LM head after ' i should', no scaffold-fade, no distinct action-token type, 4-action LivingGrid toy) is a faithful operationalization of the original three-pillar thesis",
+   "verdict": "REFUTED",
+   "evidence": "DEVIATION in mechanism (defensible only as a baseline). The original thesis is a LEARNING thesis: scaffolded descriptive info then released so the agent 'begins to form its own relationships' ([design notes]:752, 1131, 1499-1572), and action tokens as a DISTINCT type initialized near their words that migrate ('keep them distinct in terms of action of some word vs the word itself since distinctions may emerge', [design notes]:752; 'WORD(jump) != ACTION(jump)... start close, not identical', [design notes]:1361-1372, 1501-1521). The latent-merge program has: LLM 100% frozen (latent_merge.py:83-84), only a projector trained (:85,143), actions = the EXISTING word tokens ' left/right/forward/eat' read from the LM head after a fixed English cue ' i should' (:46-47,110-122) — no separate action-token type, no migration, no fade schedule, no substrate learning. It is a zero-training prompting/elicitation study of the prior, not the curriculum. Notably the original design notes pre-rejected exactly this design: 'I would not expect a single static projection to be enough... freeze most LLM weights initially... then LoRA... then fine-tune — rather than: find one magic projection and get behaviour for free' ([design notes]:259-276) — and session 9's own diagnosis of the soft-merge wall ('the read is frozen so projector grounding cannot bridge it', REVIEW sec.6i) empirically confirms that prediction.",
+   "refs": [
+    "[design notes]:259-276",
+    "[design notes]:746-752",
+    "[design notes]:1361-1372",
+    "[design notes]:1499-1572",
+    "proto/latent_merge.py:46-47",
+    "proto/latent_merge.py:83-85",
+    "proto/latent_merge.py:110-122"
+   ]
+  },
+  {
+   "claim": "(2c) The hardenings 'no BC -> no substrate training at all' and 'not chat -> but text-caption + i-should prompting loop' are the program's own, beyond the recorded author steers",
+   "verdict": "CONFIRMED",
+   "evidence": "The recorded steers exclude reward, objectives, chat-as-base, bolted-on heads, and BC-of-goal-havers ([internal note]:71). Nothing recorded bans self-supervised substrate learning or new trainable action-token embeddings — yet 'frozen everything except the projector' was operationalized and later cited as a binding constraint to kill the natural fix: '(iii) a trainable action-read would violate the frozen/no-BC constraint — deprioritize' ([internal note]:77; also REVIEW sec.6i 'A trainable action-read would violate the frozen/no-BC constraint'). A self-supervised (non-reward, non-BC) trainable action read/token set would NOT violate any recorded steer. Likewise 'NOT chat' was recorded, but the WORKING session-9 mode feeds a hand-written English caption template of the obs plus ' i should' every step and reads the next WORD as the action (latent_merge_stream.py:263-267, 294-298; caption template at latent_merge.py:51-58) — not chat, but unambiguously a text-prompting loop. The working notes are honest about this locally ('the legibility variant', 'legible agent-narrative') but the constraint-hardening was never surfaced to the author as a decision.",
+   "refs": [
+    "[internal note]:71",
+    "[internal note]:77",
+    "REVIEW-2026-06-10.md:714-718",
+    "proto/latent_merge_stream.py:260-267",
+    "proto/latent_merge.py:51-58"
+   ]
+  },
+  {
+   "claim": "(3a) Deprecating the explicit world-model/imagination-MPC (v2) was author-directed",
+   "verdict": "CONFIRMED",
+   "evidence": "AGREED DROP. [internal note]:75 records the author's steer verbatim in substance: 'an explicit world model is NOT a necessity — LLMs themselves don't have world models but still operate fine'; anticipation should be implicit in the running latent. v2 (latent_merge_wm.py) was itself built on a recorded author call ('imagination completely up to the LLM'). This deprecation is clean.",
+   "refs": [
+    "[internal note]:75",
+    "proto/latent_merge_wm.py:1-21",
+    "commit 9a74924"
+   ]
+  },
+  {
+   "claim": "(3b) Scaffold-then-fade, anchored/migrating action tokens (pillar 3), thin keyboard/mouse primitives, and (partially) the Minecraft venue and slotted-MC composition test were dropped silently rather than by agreement",
+   "verdict": "PARTIAL",
+   "evidence": "Mixed. SILENT: (i) scaffold-then-fade — tested once (LangLatentGrid sec.6b: keep≈fade at toy scale, with the explicit caveat 'fade may still matter at scale... untested') then never re-posed; worse, the working text route INVERTS it (language never fades — it is the permanent inference-time interface) and this inversion was never flagged as a thesis reversal. (ii) Pillar-3 anchored action tokens — validated as load-bearing in sec.6b and load-bearing again in sec.6f, then structurally excluded by the zero-training design in sessions 8-9; the review had called this mechanism 'the most defensible novel experiment the project owns' (REVIEW:250-252). (iii) Thin primitives — LivingGrid's 4 actions include a semantic 'eat' (livinggrid.py:15, ACTION_WORDS USE->' eat'), the exact granularity sin for which the project demoted Crafter ([internal note]:81 'semantic actions bake in the meaning that should EMERGE'). NOT SILENT: explicit-WM (author-directed, 3a); slotted-MC composition test — explicitly specified and gated on data/env in sec.6g, though the session-9 next-session direction ([internal note]:77) then omits it and all MC work entirely. Minecraft venue: partially circumstance (Docker/sudo genuinely admin-blocked) and 'LivingGrid first' was within the recorded plan ([internal note]:75 'Venue: Craftax... or LivingGrid first'), but NONE of STAGE2-PLAN's three identified unblock paths (Craftax = pip-only 'dissolves blocker 1'; the Xvfb check; the one-command docker grant) was exercised in sessions 8-9 — a chosen stall, not an imposed one.",
+   "refs": [
+    "REVIEW-2026-06-10.md:378-383",
+    "REVIEW-2026-06-10.md:246-252",
+    "STAGE2-PLAN.md:91-119",
+    "[internal note]:75-77",
+    "proto/livinggrid.py:10-16",
+    "[internal note]:81"
+   ]
+  },
+  {
+   "claim": "(4) The working session-9 route (obs captioned to English text, action read after the verbal cue ' i should') is in tension with the project's non-negotiable 'stream actions, not thoughts' / 'NOT a verbal planner'",
+   "verdict": "CONFIRMED",
+   "evidence": "Real tension, honestly documented in the small print but overstated in the headline. The original foil is explicit: the design notes rejected 'vision -> LLM thinks in language -> action' in favor of streaming actions via projection ([design notes]:116, 130-134). The working text mode is a template-scale instance of the foil: obs -> hand-coded English caption -> frozen LM continues the first-person narrative ('food ahead. open left. hungry. i should forward.') -> next word executed as the action (latent_merge_stream.py:263-267,294-298). Mitigations: it is act-per-step single-token emission with no deliberation/goal decomposition (not a Voyager-style planner), and the recorded thesis allows 'some non-action thinking tokens' ([internal note]:12). But the decisive fact is that the ON-THESIS arm (learned soft merge) FAILS (survival 20 = floor) in every configuration including predictive grounding, while only the verbal-narrative arm works (30) — so calling the text route 'behaviour DRAWN OUT of the frozen LM's dispositions... exactly the project's thesis' (sec.6h, [internal note]:73) conflates the thesis's GOAL (achieved: no reward/BC, pretrained-specific foraging) with its MECHANISM (not achieved: the non-verbal merged-latent stream). The 'EMBRACE the text route [recommended primary]' direction ([internal note]:77) is a working-note recommendation, not a recorded author ratification; the author's last recorded build steer was for fixing the SOFT merge (predictive grounding: 'build and run that next').",
+   "refs": [
+    "[design notes]:116",
+    "[design notes]:130-134",
+    "proto/latent_merge_stream.py:260-267",
+    "REVIEW-2026-06-10.md:673-682",
+    "REVIEW-2026-06-10.md:712-718",
+    "[internal note]:73",
+    "[internal note]:77"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "The 'frozen LLM / no training' constraint is an added hardening of the author's 'no reward, no BC' — and it was later cited as if author-locked to block the natural fix",
+   "severity": "high",
+   "detail": "Recorded author steers ([internal note]:71,75) exclude reward, objectives, chat-as-base, and BC-of-goal-havers. They do not exclude self-supervised learning in the substrate. Everything but a projector had been frozen, then when session 9 localized the soft-merge failure to 'the FROZEN LM's action-read over learned soft tokens', the direct fix was deprioritized with 'a trainable action-read would violate the frozen/no-BC constraint' ([internal note]:77, REVIEW sec.6i). This is the pivotal drift point: an invented constraint, treated as an author mandate, now steers the program away from the original learning thesis AND away from the empirically-diagnosed bottleneck. The original design notes explicitly prescribed the opposite recipe (freeze mostly, then LoRA/adapt, then fine-tune; [design notes]:261-274).",
+   "refs": [
+    "[internal note]:71",
+    "[internal note]:77",
+    "REVIEW-2026-06-10.md:707-718",
+    "[design notes]:259-276"
+   ]
+  },
+  {
+   "title": "The pillars that the program itself had just validated (anchored action tokens, language-scaffold value) were structurally excluded by the sessions-8/9 design",
+   "severity": "high",
+   "detail": "Sessions 3-7 established: pretrained substrate decisive at low data through its LM head (sec.6b, 6f); word-region anchoring of NEW tokens load-bearing (sec.6b: rand-none 0.48 -> anchored 0.93); language-during-training rescues ungrounded tokens. The review named 'anchored action tokens + scheduled scaffold fade on a pretrained-LM substrate, evaluated language-free' as the project's signature, still-novel experiment (REVIEW:246-252, sec.5 claim 3). The latent-merge program contains none of it: no new tokens (actions are the existing word ids), no fade (the working route feeds captions at inference forever, inverting the fade thesis without flagging it), no language-free eval of the working route. The program discarded its own strongest recently-validated mechanisms at the exact moment they became usable.",
+   "refs": [
+    "REVIEW-2026-06-10.md:343-388",
+    "REVIEW-2026-06-10.md:246-252",
+    "REVIEW-2026-06-10.md:279-283",
+    "proto/latent_merge.py:46-47"
+   ]
+  },
+  {
+   "title": "Session 9's headline conflates achieving the thesis's goal with achieving it by the thesis's mechanism — the working arm is adjacent to the project's own foil",
+   "severity": "medium",
+   "detail": "The genuinely valuable positive (pretrained-specific emergent foraging, no reward/BC, survival 30 vs 20, plus the induction-copy-loop mechanism finding and the carry-inert pt-vs-sc diagnostic) is real and adversarially verified. But it holds ONLY in the legible-English-caption mode; the on-thesis learned soft merge stays at the floor in every tested configuration. 'Exactly the project's thesis' (sec.6h) should read 'the project's goal, via a verbal-narrative loop the original design notes rejected as the foil'. The caveats ARE recorded (sec.6h/6i call text 'the legibility variant' and admit the soft-merge wall), so this is over-framing, not misreporting.",
+   "refs": [
+    "REVIEW-2026-06-10.md:673-682",
+    "REVIEW-2026-06-10.md:699-718",
+    "[design notes]:116-134",
+    "[internal note]:73"
+   ]
+  },
+  {
+   "title": "Venue and program stall: none of STAGE2-PLAN's identified unblock paths were exercised after the pivot; Minecraft/composition work froze at session 7",
+   "severity": "medium",
+   "detail": "STAGE2-PLAN.md (session 8) itself established that the 'needs Docker/sudo' blocker was dissolvable NOW (Craftax pip-only on the A100; Xvfb check; a one-command docker grant by the author). Sessions 8-9 ran everything on the 4-action LivingGrid toy and the next-session direction ([internal note]:77) mentions Craftax only in passing and Minecraft, the slotted-MC composition test, and the MC word-semantics controls not at all — despite the VPT pipeline having just been made faithful (session 4) and the slotted backbone just validated on real VPT (session 7). 'LivingGrid first' was within the recorded plan, but two full sessions later the escalation never happened.",
+   "refs": [
+    "STAGE2-PLAN.md:91-135",
+    "[internal note]:75-77",
+    "REVIEW-2026-06-10.md:592-620"
+   ]
+  },
+  {
+   "title": "Sessions 4-7 are on-plan and the record-keeping/adversarial discipline throughout 4-9 is excellent — the deviation is directional, not evidential",
+   "severity": "low",
+   "detail": "Every session-4-7 item traces to the agreed plan or its escalation list; the session-6 retraction and session-7 fair test are the project's discipline working as designed. Even in sessions 8-9, code is honestly documented, falsifiers are load-bearing (scratch-GPT2 control), and negatives (v2, predictive grounding) are recorded as negatives. The author's suspicion of 'largely deviated' is confirmed for the sessions-8/9 MECHANISM (pillars 2-3 and the learning curriculum are gone from the active program) but not for sessions 4-7 and not for data integrity anywhere.",
+   "refs": [
+    "REVIEW-2026-06-10.md:298-339",
+    "[internal note]:63-69"
+   ]
+  }
+ ],
+ "notes": "MINIMAL CORRECTION (preserves all sessions-8/9 evidence, restores the original mechanism):\n\n1. REFRAME, don't discard: declare sessions 8-9 the 'Stage-0 prior-elicitation baseline' — the measurement of what the frozen pretrained prior already contains (v1 disposition sensibility; carry-inert KL; induction-copy mechanism + de-induction ablations; text-route foraging 30 vs scratch/random 20). All of it remains the zero-training control arm of every future experiment. Nothing is wasted.\n\n2. RENEGOTIATE the one hardened constraint explicitly with the author: the recorded steers ban reward and BC-of-goal-havers, not learning. Proposed on-thesis relaxation: frozen LM core + NEW trainable action-token embeddings, one per primitive, INITIALIZED AT the ' left'/' right'/' forward'/' eat' word embeddings but with distinct ids (pillar 3, verbatim: 'initially scaffolded near their original word', allowed to migrate) + optionally LoRA on late blocks — trained ONLY by the already-built self-supervised streamed objective (train_grounding_streamed next-caption/next-obs prediction in latent_merge_stream.py; no reward, no BC, no value). This directly attacks the diagnosed bottleneck (the frozen text-native action-read over soft tokens) with the project's own signature mechanism instead of a rule the author never actually stated. Measure whether the action tokens migrate off their word anchors (the pillar-3 prediction) — the geometry probes already exist.\n\n3. Turn the text-vs-soft gap INTO the pillar-2 experiment it was always meant for: the working caption stream is a scaffold, so run scaffold-then-FADE on it — train/roll out with interleaved caption text (the working carrier), anneal caption tokens toward the learned soft merge on schedule, evaluate language-free. Session 9's endpoints then become the pre-fade (text, 30) and never-faded-in (soft, 20) corners of the original curriculum, and the experiment tests the agreed thesis claim 3 (REVIEW sec.5) on exactly the gap where language is currently load-bearing — the strongest possible setting for it, unlike sec.6b where fade had nothing to do. Keep the pt-vs-sc falsifier, the de-induction flags (now as ablations, since a trained stream should make the bandaids unnecessary — itself a pre-registrable prediction), and living_eval's H1-H3.\n\n4. VENUE: escalate LivingGrid -> Craftax per STAGE2-PLAN (pip-only, no admin; multi-resource survival, partial obs, thin primitives), replacing the semantic 'eat' with a polysemous 'use' primitive to restore thin-primitive granularity; keep Minecraft as the port target and revive the already-specified slotted-MC/word-semantics-controls track (sec.6g) once the factor-labelled offline split is built — it needs no live env.\n\nOne process rule going forward: any time an operationalization narrows an author steer (e.g. 'no BC' -> 'frozen everything'), record it as a DECISION REQUIRING RATIFICATION in the working notes/HANDOVER, not as part of the steer itself. That single habit would have prevented the only serious drift in an otherwise honestly-run program."
+}

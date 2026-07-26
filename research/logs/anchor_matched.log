@@ -1,0 +1,14 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 3363.59it/s]
+<repo-root>\proto\run_anchor_matched.py:55: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:839.)
+  default_norm = float(torch.nn.Embedding(N_OBJ + N_ACTIONS, D).weight
+[matched] anchor norms obj 1.91 act 1.85; default-init mean norm 10.24
+
+condition          analogy(mean)  fwd_loss  (3 seeds)
+random                     0.700    0.0005   (analogy [0.73, 0.73, 0.63])
+random_matched             0.722    0.0005   (analogy [0.83, 0.6, 0.73])
+gpt2                       0.956    0.0005   (analogy [0.87, 1.0, 1.0])
+gpt2_upscaled              0.755    0.0005   (analogy [0.73, 0.83, 0.7])
+
+VERDICT: MIXED — structure and scale both contribute (random 0.70 -> matched 0.72 vs gpt2 0.96; upscaled gpt2 0.76).

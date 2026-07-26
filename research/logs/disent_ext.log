@@ -1,0 +1,37 @@
+[ext] single_factored seed 0 hidden 96: collecting data ...
+  ext[single_factored] it 1000/4000 mse 0.0047
+  ext[single_factored] it 2000/4000 mse 0.0032
+  ext[single_factored] it 3000/4000 mse 0.0022
+  ext[single_factored] it 4000/4000 mse 0.0010
+[ext] DONE single_factored seed 0 h96: cross 0.704/0.695 JOINT seen 0.872 HELD-OUT 0.058 (349.7s)
+[ext] single_factored seed 1 hidden 96: collecting data ...
+  ext[single_factored] it 1000/4000 mse 0.0057
+  ext[single_factored] it 2000/4000 mse 0.0034
+  ext[single_factored] it 3000/4000 mse 0.0017
+  ext[single_factored] it 4000/4000 mse 0.0014
+[ext] DONE single_factored seed 1 h96: cross 0.848/0.831 JOINT seen 0.797 HELD-OUT 0.067 (347.9s)
+[ext] single_factored seed 2 hidden 96: collecting data ...
+  ext[single_factored] it 1000/4000 mse 0.0054
+  ext[single_factored] it 2000/4000 mse 0.0040
+  ext[single_factored] it 3000/4000 mse 0.0021
+  ext[single_factored] it 4000/4000 mse 0.0013
+[ext] DONE single_factored seed 2 h96: cross 0.566/0.784 JOINT seen 0.915 HELD-OUT 0.098 (325.1s)
+[ext] slots_norouter seed 0 hidden 96: collecting data ...
+  ext[slots_norouter] it 1000/4000 mse 0.0047
+  ext[slots_norouter] it 2000/4000 mse 0.0027
+  ext[slots_norouter] it 3000/4000 mse 0.0015
+  ext[slots_norouter] it 4000/4000 mse 0.0006
+[ext] DONE slots_norouter seed 0 h96: cross 0.831/0.782 JOINT seen 0.716 HELD-OUT 0.536 (1002.3s)
+[ext] slots_norouter seed 1 hidden 96: collecting data ...
+  ext[slots_norouter] it 1000/4000 mse 0.0052
+  ext[slots_norouter] it 2000/4000 mse 0.0025
+  ext[slots_norouter] it 3000/4000 mse 0.0012
+  ext[slots_norouter] it 4000/4000 mse 0.0009
+[ext] DONE slots_norouter seed 1 h96: cross 0.87/0.909 JOINT seen 0.812 HELD-OUT 0.474 (1200.2s)
+[ext] slots_norouter seed 2 hidden 96: collecting data ...
+  ext[slots_norouter] it 1000/4000 mse 0.0056
+  ext[slots_norouter] it 2000/4000 mse 0.0033
+  ext[slots_norouter] it 3000/4000 mse 0.0018
+  ext[slots_norouter] it 4000/4000 mse 0.0009
+[ext] DONE slots_norouter seed 2 h96: cross 0.817/0.754 JOINT seen 0.829 HELD-OUT 0.402 (1018.8s)
+[ext] ALL COMBOS IN ARGLIST COMPLETE

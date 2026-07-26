@@ -1,0 +1,145 @@
+{
+ "verdicts": [
+  {
+   "claim": "(a) The gpt2 arm copies ONLY GPT-2 transformer blocks — action embeddings are fresh nn.Embedding and word embeddings (wte) are never used — so the negative is scoped to block-init, not word-anchoring",
+   "verdict": "CONFIRMED",
+   "evidence": "Code: DecisionTransformer.from_config (vlm/model.py:156-168) routes init='gpt2' to _copy_gpt2_blocks (model.py:215-220), which copies only _block_param_pairs (model.py:197-212): per-block qkv/proj/ln1/ln2/mlp weights+biases. No wte, no wpe, no ln_f in the pair list. embed_action is a fresh nn.Embedding (model.py:88) initialized N(0,0.02) (model.py:112-113). Empirical (I ran it): a same-seed scratch vs gpt2 model differ ONLY in 'blocks.*' params; embed_action/embed_state/embed_return/embed_timestep/embed_ln/ln_f/action_head are bit-identical to scratch; embed_action std=0.0200 (fresh target) and max |cos| between any action row and GPT-2 wte rows = 0.154 (anchoring would be ~1.0). I also verified the transplant is FUNCTIONALLY FAITHFUL: copied DT blocks match HF GPT2Block outputs to rel err ~1e-7 per block (~9e-4 over the full 12-block stack), so the negative is not an artifact of a broken weight copy. One wording nit: HANDOVER says wte was 'never even loaded' — GPT2Model.from_pretrained (model.py:175-180) DOES load wte into memory; it is never copied/used, which is the part that matters.",
+   "refs": [
+    "vlm/model.py:88",
+    "vlm/model.py:112-113",
+    "vlm/model.py:156-168",
+    "vlm/model.py:197-212",
+    "vlm/model.py:215-220",
+    "vlm/model.py:175-180",
+    "HANDOVER.md:91-97"
+   ]
+  },
+  {
+   "claim": "(b) Matched-capacity fairness across the 4 arms",
+   "verdict": "PARTIAL",
+   "evidence": "CONFIRMED for the three arms that decide the headline: scratch/gpt2/matched_stats are architecturally identical — same DTConfig via apply_capacity preset (vlm/config.py:95-99, 208-217), only init differs (model.py:156-168); matched_stats is a proper FPT control (per-tensor mean/std of the CORRESPONDING GPT-2 tensor, model.py:223-236, with a loud completeness assert). All arms share data, LR, schedule, iters, batch size, and the frozen eval protocol (vlm/gate2.py:40-60; vlm/experiment.py:52-72). TWO CAVEATS: (1) the scramble arm has embed_state frozen (model.py:102-104; only trainable params optimized, train.py:83-84) → ~14.6k fewer trainable params AND it differs from gpt2 in two ways simultaneously (frozen state-embed + permuted state dims, experiment.py:31, dataset.py:99-103), so the gpt2-vs-scramble contrast conflates the two; the freeze is documented as necessary (dataset.py:10-15) but a gpt2+freeze-no-scramble arm is missing. (2) The gate-2 negative ran at the 'distilgpt2' capacity default (scripts/run_gate2.py:28, 82M), not full gpt2 — fair across arms but a weaker LLM than the thesis imagines. Neither caveat touches the gpt2-vs-scratch headline.",
+   "refs": [
+    "vlm/config.py:95-99",
+    "vlm/config.py:208-217",
+    "vlm/model.py:102-104",
+    "vlm/model.py:223-236",
+    "vlm/experiment.py:27-32",
+    "vlm/gate2.py:40-60",
+    "vlm/dataset.py:10-15",
+    "vlm/train.py:83-84",
+    "scripts/run_gate2.py:28"
+   ]
+  },
+  {
+   "claim": "(c) The n=7 'flip was noise' conclusion is supported",
+   "verdict": "UNCERTAIN",
+   "evidence": "THE NUMBERS ARE NOT IN THE REPO. logs/ contains only smoke_train.csv, proto_emergence.json, discriminate.log — no gate CSV (gate2_results.csv / gate2_strong.csv) exists in the tree or in any commit (gate2 commits 36c82f9/64ba20a are code-only), and the cluster checkpoints were deleted (internal note: 'reclaimed 18G by deleting my stale ~/vlm/checkpoints Crafter gate'). The ONLY record is prose in an internal note ([internal note]:30-33): v2 flat at low budgets; strong-demonstrator flip at n=2 (P(gpt2>scratch)=1.0 at 4/4 budgets); n=7 re-run AT ONLY 2 OF THE 4 FLIP BUDGETS (10, 50): P(gpt2>scratch)=0.30 at b10, gpt2 fell 3.04→2.55 at b50, per-seed sd ±0.6. The conclusion is DIRECTIONALLY plausible: my null-simulation of the repo's own bootstrap pipeline (summarize.py _bootstrap_iqm/_prob_improvement) shows that with n=2 and NO true difference it emits 'P=1.0' ~24% of the time, so the flip carried almost no evidence, and the n=7 point estimate reversed sign. But it is (i) unauditable from artifacts, (ii) HANDOVER's 'properly powered' is overstated — at n=7, sd≈0.6, the minimum detectable effect is ~0.9 Crafter-score points (arm means ~2.2-3.0), so the gate could only detect enormous transfer effects; the honest claim is 'the n=2 flip failed to replicate and there is no evidence of transfer', NOT 'transfer is absent', and (iii) note _iqm with n<4 silently degrades to a plain mean (summarize.py:23-30), so all n=2 'IQM' cells were means.",
+   "refs": [
+    "HANDOVER.md:91-97",
+    "vlm/summarize.py:23-47",
+    "vlm/summarize.py:114-156",
+    "logs/ (only smoke_train.csv, proto_emergence.json, discriminate.log present)",
+    "[internal note]:30-33"
+   ]
+  },
+  {
+   "claim": "(d) No methodological flaw invalidates the negative (LR schedules, early stopping, eval protocol)",
+   "verdict": "PARTIAL",
+   "evidence": "The eval protocol is sound and arm-fair: gate2 uses fixed iters, skip_eval=True and last.pt only (no early stopping / no checkpoint selection, gate2.py:50,54), deterministic argmax eval (config.py:174; evaluate.py:98-101) on a fixed held-out world seed disjoint from the collection seed (gate2.py:29; run_gate2.py:43 CrafterConfig(seed=0)); the budget subset is deterministic and identical across arms (dataset.py:61-63); target_return is derived from the same data for all arms (train.py:69-70). BUT the negative is NARROWER than stated, for reasons beyond the wte one: (1) A SINGLE SHARED LR for all arms (gate2 3e-4, gate2.py:26; v1 6e-4 default, config.py:161), FULL fine-tuning of all copied blocks with AdamW wd=1e-4 + cosine-to-zero + 1000/3000-iter warmup (train.py:18-22,84-86) — no per-arm LR sweep and no frozen-block arm, the regimes where FPT/LID-style block transfer actually shows; the code's own no-transfer verdict text recommends 'smaller LR sweep / more seeds first' (summarize.py:109-111) and that sweep was never run. (2) v1 only: best-checkpoint selection used crafter_score on eval_seed=123 worlds and the FINAL eval re-used the same seed-123 worlds (experiment.py:60,66-69; train.py:105-119) — selection set overlaps the report set; arm-fair (inflates all arms equally) but bad hygiene. (3) The auto-verdict threshold P>=0.6 (summarize.py:150-153) is far too loose and is exactly what generated the spurious n=2 'transfer PRESENT' flip; it is still in the code. (4) Low-sensitivity regime: weak scripted demonstrator (collect.py:59-81) even after top-30% filtering (collect.py:171-194), 18-d symbolic state, 30 eval episodes, distilgpt2 capacity — all arms compressed near the BC ceiling (~2.2-3.0). None of these manufacture a false negative for the specific tested recipe, but together they mean the supported claim is: 'GPT-2 block-init, fully fine-tuned at one shared LR, shows no advantage on a weak-demonstrator symbolic-Crafter BC proxy' — not 'block-init confers no advantage'.",
+   "refs": [
+    "vlm/gate2.py:26",
+    "vlm/gate2.py:49-56",
+    "vlm/train.py:18-22",
+    "vlm/train.py:84-86",
+    "vlm/train.py:105-121",
+    "vlm/experiment.py:60-69",
+    "vlm/summarize.py:109-111",
+    "vlm/summarize.py:150-153",
+    "vlm/evaluate.py:98-101",
+    "vlm/config.py:161",
+    "vlm/config.py:174",
+    "vlm/dataset.py:61-63",
+    "vlm/collect.py:59-81",
+    "vlm/collect.py:171-194"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "The gate's primary evidence (result CSVs) is absent from the repo — the n=7 refutation is unauditable",
+   "severity": "high",
+   "detail": "No gate CSV (v1 gate_results.csv, v2 gate2_results.csv, or the n=7 gate2_strong.csv) exists anywhere in the working tree or in any commit; logs/ holds only smoke_train.csv, proto_emergence.json, discriminate.log, and the cluster-side checkpoints were deleted to reclaim disk. The HANDOVER item-2 numbers exist only as prose in an internal note. If ~/vlm/logs/gate2*.csv survives on the A100 box, recover and commit it; otherwise item 2's quantitative claims should be downgraded to 'recorded but unverifiable'.",
+   "refs": [
+    "HANDOVER.md:91-97",
+    "[internal note]:33",
+    "[internal note]:57"
+   ]
+  },
+  {
+   "title": "\"Properly powered\" is overstated: n=7 with per-seed sd ~0.6 can only detect ~0.9-point effects",
+   "severity": "high",
+   "detail": "Two-sample power math (alpha .05, 80% power): MDE = 2.8 * 0.6 * sqrt(2/7) ≈ 0.90 Crafter-score points, against arm means of ~2.2-3.0. The gate was powered to refute the specific large n=2 flip (which my null-simulation shows the bootstrap pipeline fabricates 24% of the time with no true difference), but NOT to bound small/moderate transfer benefits at zero. The honest item-2 claim is 'no evidence of transfer; the n=2 positive failed to replicate and reversed', not 'no advantage, properly powered'. Also the n=7 re-run covered only budgets 10 and 50 of the 4 budgets where the flip was claimed.",
+   "refs": [
+    "HANDOVER.md:91-97",
+    "vlm/summarize.py:23-47",
+    "[internal note]:33"
+   ]
+  },
+  {
+   "title": "The negative is recipe-confounded even for block-init: one shared LR, full fine-tuning, no frozen-block arm",
+   "severity": "medium",
+   "detail": "All arms train with the same LR (3e-4 in gate2, 6e-4 in v1), AdamW wd=1e-4 on the copied blocks, cosine-to-zero over 3000 iters with 1000 warmup, fully fine-tuning every pretrained parameter. FPT/LID-style block transfer typically shows under frozen blocks or per-arm-tuned gentle LRs; aggressively fine-tuning 82M params on <=200 weak BC episodes plausibly erases pretrained structure early. The summarizer's own verdict text recommends an LR sweep that was never run. HANDOVER item 2 correctly scopes the negative away from word-anchoring, but should additionally scope it as 'block-init under one shared full-fine-tune recipe at distilgpt2 scale'.",
+   "refs": [
+    "vlm/gate2.py:26",
+    "vlm/train.py:18-22",
+    "vlm/train.py:84-86",
+    "vlm/summarize.py:109-111",
+    "scripts/run_gate2.py:28"
+   ]
+  },
+  {
+   "title": "Confirmatory: the block transplant is faithful and wte is provably unused — the wte-scoping in HANDOVER is correct",
+   "severity": "low",
+   "detail": "Empirically verified on this machine: (1) a same-seed scratch vs gpt2 DecisionTransformer differ ONLY in blocks.* parameters — all embeddings, embed_ln, ln_f and the action head are bit-identical to scratch; (2) embed_action std = 0.0200 (fresh init) and max |cos| to any GPT-2 wte row = 0.154 (no anchoring); (3) copied DT blocks match HF GPT2Block outputs to rel err ~1e-7 (full 12-block stack ~9e-4), and _assert_gpt2_compatible guards activation/n_inner/dims — so the negative is not a broken-transplant artifact, and the 'word-anchoring was never tested' scoping is exactly right. Minor wording: wte IS loaded into memory by GPT2Model.from_pretrained, just never copied — HANDOVER's 'never even loaded' should read 'never used'. Note also the transplant is blocks-only: ln_f and positional/timestep embeddings stay fresh, narrowing it further from e.g. FPT's full-model transfer.",
+   "refs": [
+    "vlm/model.py:156-168",
+    "vlm/model.py:197-220",
+    "vlm/model.py:183-194",
+    "vlm/model.py:88",
+    "vlm/model.py:112-113"
+   ]
+  },
+  {
+   "title": "v1-only: checkpoint selection and final eval share the same seed-123 worlds",
+   "severity": "low",
+   "detail": "experiment.py passes eval_seed=123 into training (best.pt selected by crafter_score on those worlds, train.py:117-119) and then runs the 'shared frozen final eval' on CrafterConfig(seed=123) — the selection set is a subset of the report set. Arm-fair (all arms inflated equally), so it does not invalidate the v1 negative, but it is not a held-out final eval. Gate v2 avoids this entirely (skip_eval=True, last.pt).",
+   "refs": [
+    "vlm/experiment.py:60",
+    "vlm/experiment.py:66-69",
+    "vlm/train.py:105-119",
+    "vlm/gate2.py:50-54"
+   ]
+  },
+  {
+   "title": "Loose auto-verdict thresholds remain in the code (P>=0.6 declared the spurious n=2 'transfer PRESENT')",
+   "severity": "low",
+   "detail": "summarize_efficiency declares a sample-efficiency transfer signal at P>=0.6 from a bootstrap over as few as 2 seeds, and summarize uses P>=0.75; under the null with n=2 the pipeline outputs P=1.0 about 24% of the time (simulated with the repo's own functions). The human correctly overrode this once, but the footgun is still live for any re-run; thresholds should be gated on a minimum n.",
+   "refs": [
+    "vlm/summarize.py:103-111",
+    "vlm/summarize.py:146-153"
+   ]
+  },
+  {
+   "title": "Scramble arm conflates two interventions and has slightly fewer trainable params",
+   "severity": "low",
+   "detail": "The scramble arm = gpt2-init + frozen state embed + permuted state dims; it differs from the gpt2 arm in two ways at once (and embed_state's ~14.6k params are frozen). The freeze is documented as necessary for the control to test anything (dataset.py:10-15), but a gpt2+freeze-no-scramble arm is missing, so the scramble contrast alone cannot separate 'frozen embed hurts' from 'scrambled semantics hurt'. Does not affect the headline gpt2-vs-scratch negative.",
+   "refs": [
+    "vlm/experiment.py:31",
+    "vlm/model.py:102-104",
+    "vlm/dataset.py:10-15",
+    "vlm/dataset.py:99-103"
+   ]
+  }
+ ],
+ "notes": "Bottom line: HANDOVER item 2's SCOPING is accurate and now empirically re-verified — the gpt2 arm transplants only (functionally faithful) transformer blocks; action embeddings are fresh and GPT-2's wte is never used, so the negative says nothing about word-anchoring. The three main arms are genuinely matched-capacity and the v2 eval protocol is arm-fair (fixed iters, no early stopping, deterministic argmax on held-out world seeds, identical data subsets per budget). However, the negative should be QUALIFIED twice beyond what HANDOVER says: (1) 'properly powered' is not supportable — n=7, sd~0.6 gives a ~0.9-point minimum detectable effect, and the n=7 re-run covered only 2 of the 4 flip budgets; the defensible claim is 'the n=2 flip was noise-level evidence (the pipeline emits P=1.0 under the null ~24% of the time at n=2) and did not replicate', i.e. absence of evidence, not evidence of absence; (2) the recipe itself (one shared LR, full fine-tuning of all blocks, no frozen-block arm, weak-demonstrator BC ceiling at distilgpt2 scale) is exactly the regime where block transfer is known to be hardest to see, and the code's own verdict text recommended an LR sweep that was never run. Finally, none of the gate's raw result CSVs exist in the repo or its git history (cluster checkpoints deleted; CSVs possibly still at ~/vlm/logs/gate2*.csv on the A100 box) — the n=7 numbers currently rest solely on prose in an internal note and should be recovered or relabeled unverifiable. Audit artifacts: I created and deleted a temporary _audit_item2.py; two unrelated untracked files (_audit_comp_tmp.py, proto/_audit_item6.py) were already present and left untouched."
+}

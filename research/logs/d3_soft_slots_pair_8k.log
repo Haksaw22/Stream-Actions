@@ -1,0 +1,31 @@
+[d3] soft_slots seed 0 h96 steps8000: collecting ...
+  d3[soft_slots] it 1000/8000 mse 0.0073
+  d3[soft_slots] it 2000/8000 mse 0.0028
+  d3[soft_slots] it 3000/8000 mse 0.0014
+  d3[soft_slots] it 4000/8000 mse 0.0007
+  d3[soft_slots] it 5000/8000 mse 0.0004
+  d3[soft_slots] it 6000/8000 mse 0.0003
+  d3[soft_slots] it 7000/8000 mse 0.0003
+  d3[soft_slots] it 8000/8000 mse 0.0002
+[d3] DONE soft_slots s0: seen 0.5 HELD 0.337 cross [0.966, 0.871, 0.993] (n_held 86) (6648.1s)
+[d3] soft_slots seed 1 h96 steps8000: collecting ...
+  d3[soft_slots] it 1000/8000 mse 0.0063
+  d3[soft_slots] it 2000/8000 mse 0.0026
+  d3[soft_slots] it 3000/8000 mse 0.0013
+  d3[soft_slots] it 4000/8000 mse 0.0006
+  d3[soft_slots] it 5000/8000 mse 0.0003
+  d3[soft_slots] it 6000/8000 mse 0.0002
+  d3[soft_slots] it 7000/8000 mse 0.0003
+  d3[soft_slots] it 8000/8000 mse 0.0004
+[d3] DONE soft_slots s1: seen 0.467 HELD 0.468 cross [0.778, 0.965, 0.968] (n_held 79) (5569.3s)
+[d3] soft_slots seed 2 h96 steps8000: collecting ...
+  d3[soft_slots] it 1000/8000 mse 0.0080
+  d3[soft_slots] it 2000/8000 mse 0.0029
+  d3[soft_slots] it 3000/8000 mse 0.0012
+  d3[soft_slots] it 4000/8000 mse 0.0008
+  d3[soft_slots] it 5000/8000 mse 0.0007
+  d3[soft_slots] it 6000/8000 mse 0.0003
+  d3[soft_slots] it 7000/8000 mse 0.0003
+  d3[soft_slots] it 8000/8000 mse 0.0002
+[d3] DONE soft_slots s2: seen 0.488 HELD 0.349 cross [0.935, 0.973, 0.99] (n_held 86) (4992.0s)
+[d3] ALL COMBOS IN ARGLIST COMPLETE

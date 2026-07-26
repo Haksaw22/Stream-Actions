@@ -1,0 +1,43 @@
+{
+ "use_pre": 0.24615384615384617,
+ "use_post": 1.0,
+ "n_pre": 130,
+ "n_post": 347,
+ "belief_pre": 0.2840909090909091,
+ "belief_post": 0.6355591311343524,
+ "chance": 0.25,
+ "n_eval_positions": 5320,
+ "curve": [
+  {
+   "step": 500,
+   "use_pre": 0.3,
+   "use_post": 1.0,
+   "n_pre": 130,
+   "n_post": 347
+  },
+  {
+   "step": 1000,
+   "use_pre": 0.23846153846153847,
+   "use_post": 1.0,
+   "n_pre": 130,
+   "n_post": 347
+  },
+  {
+   "step": 1500,
+   "use_pre": 0.23076923076923078,
+   "use_post": 0.9971181556195965,
+   "n_pre": 130,
+   "n_post": 347
+  },
+  {
+   "step": 2000,
+   "use_pre": 0.24615384615384617,
+   "use_post": 1.0,
+   "n_pre": 130,
+   "n_post": 347
+  }
+ ],
+ "cell": "pt-shuf-fade",
+ "seed": 0,
+ "wall_s": 160.6
+}

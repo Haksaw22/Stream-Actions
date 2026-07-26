@@ -1,0 +1,190 @@
+{
+ "verdicts": [
+  {
+   "claim": "(a) pt-diag held 0.76 / seen 0.78 vs sc-diag 0.00, LM-head+anchored+low-data, 3 seeds",
+   "verdict": "PARTIAL",
+   "evidence": "Per-seed JSONs (logs/lang_compgrid3_lmhead_results/pt-diag_s{0,1,2}.json) give seen={0.533,0.824,0.95}, held={0.769,0.80,0.833} — a real, seed-consistent pt>>sc gap (sc-diag is exactly 0.0 in ALL 6 files: 3 unbalanced + 3 _bal, logs/.../sc-diag_s{0,1,2}[_bal].json). But the exact headline numbers 0.78/0.76 only reproduce as the mean over 6 runs (3 seeds x {unweighted, LMH_NONE_WEIGHT-balanced}) = 0.78005/0.76383 (verified by hand), not 3 independent seeds as the table header implies. The separately-touted 'robust to rebalancing: pt-diag held still 0.73' (matches the balanced-only mean 0.7267) reuses the same 3 balanced runs that are folded into the headline number, so it is not fully independent corroboration. No leak found: _anchor() (lang_compgrid3_lmhead.py:54-55,66-74) draws from each model's OWN embedding table (pretrained for pt, randomly-initialized for sc) via identical code for both arms — 'anchoring' is meaningless for scratch as expected, not an asymmetry. Seen/held split (proto/compgrid3.py:47-51,113-117,151-181) is leak-free: train/seen-test/held-test episodes are drawn from disjoint RNG seeds (seed, 1000+seed, 2000+seed) and compgrid3.py's own self-test asserts every value+pair is covered in the seen set.",
+   "refs": [
+    "proto/lang_compgrid3_lmhead.py:44,108-157",
+    "proto/compgrid3.py:36-51,151-181,184-195",
+    "logs/lang_compgrid3_lmhead_results/pt-diag_s0.json",
+    "logs/lang_compgrid3_lmhead_results/pt-diag_s0_bal.json",
+    "logs/lang_compgrid3_lmhead_results/sc-diag_s0.json",
+    "logs/lang_compgrid3_lmhead_results/sc-diag_s0_bal.json",
+    "REVIEW-2026-06-10.md:556-590"
+   ]
+  },
+  {
+   "claim": "(a) pt-pair 0.65/0.41, sc-diag@400eps=0.27 (sample-inefficiency, not a bug)",
+   "verdict": "CONFIRMED",
+   "evidence": "pt-pair: mean of the 3 unbalanced seeds gives seen=0.6542->0.65, held=0.4134->0.41, exact match, no pooling ambiguity (no _bal variant exists for pair). sc-diag_s0_hi.json: seen_joint=0.4153, held_joint=0.2713 -> matches '0.27'. Caveat: this is a SINGLE seed (no s1_hi/s2_hi exist), and main() never persists the actual episodes/steps/lr used into the output JSON (lang_compgrid3_lmhead.py:218-219), so the claimed '400 episodes' is not independently confirmable from the artifact itself -- only the larger n_seen=118/n_held=129 (vs 15-26 at 40 eps) is consistent in order of magnitude.",
+   "refs": [
+    "logs/lang_compgrid3_lmhead_results/pt-pair_s0.json",
+    "logs/lang_compgrid3_lmhead_results/pt-pair_s1.json",
+    "logs/lang_compgrid3_lmhead_results/pt-pair_s2.json",
+    "logs/lang_compgrid3_lmhead_results/sc-diag_s0_hi.json",
+    "proto/lang_compgrid3_lmhead.py:196-226"
+   ]
+  },
+  {
+   "claim": "(b) BC-cloned prior survives median 127/IQM 130 vs random/marginal 20, perm p=0.0002, H1-H3 pass",
+   "verdict": "CONFIRMED",
+   "evidence": "logs/living_pilot.log reproduces exactly what living_metrics.py computes: BC median 127, IQM 129.7 (rounds to 130), scrambledBC 62/64.4, marginal/random 20, BC IQM CI (122.1,137.3) vs random (21.4,22.4), H1/H2 permutation p=0.0002, H3 act-ent 1.29/cov-ent 2.59 both above the code's own thresholds (>0.5, >1.0). The bootstrap-IQM-CI, permutation-test, and entropy formulas (living_metrics.py:143-179) are standard and correctly implemented; no leakage into the eval (rollout() at living_metrics.py:109-140 is genuinely closed-loop, policy never sees death/reward).",
+   "refs": [
+    "logs/living_pilot.log:1-18",
+    "proto/living_metrics.py:143-231"
+   ]
+  },
+  {
+   "claim": "(b) H1 'emergent avoid-death' with NO death term is a meaningful test of the project's LLM-substrate thesis",
+   "verdict": "REFUTED",
+   "evidence": "The 'BC' policy is NOT an LLM at all -- it's a from-scratch nn.Linear+nn.GRU+nn.Linear (living_metrics.py:36-56), trained by supervised imitation of `forager_policy` (proto/livinggrid.py:117-137), which HARD-CODES explicit death-avoidance: 'if front==LAVA or WALL: turn away' (livinggrid.py:135-136) and 'if hunger<14 and apple visible: steer toward it' (livinggrid.py:126-134). 'No death/reward TERM in the training loss' is technically true (train_bc uses plain masked CE, living_metrics.py:73-97) but the demonstrator it clones already encodes death-avoidance as a rule, so a clone surviving is the unremarkable, expected outcome of successful behavior cloning, not evidence of emergent disposition-discovery. Corroborating: BC's own median survival (127) is LOWER than its teacher's demo median (~134-135, living_pilot.log:2-4), i.e. BC approximates-with-loss rather than exceeding/discovering anything beyond the scripted policy. Nothing in this experiment touches pillars 1-3 (pretrained LLM, scaffolded description, word-anchored action tokens) despite being billed as 'the untouched core objective' / 'first experiment touching the open-ended/living objective' (commit f23e909). REVIEW-2026-06-10.md never carries a numbered self-critique section examining this conflation, unlike its treatment of other big moves.",
+   "refs": [
+    "proto/livinggrid.py:117-137",
+    "proto/living_metrics.py:1-19,36-56",
+    "logs/living_pilot.log:2-4"
+   ]
+  },
+  {
+   "claim": "(c) camera index fixed to pitch*11+yaw matching VPT (0/121 differ, was 110/121)",
+   "verdict": "CONFIRMED",
+   "evidence": "Freshly fetched openai/Video-Pre-Training/lib/action_mapping.py (CameraHierarchicalMapping, lines 136-145) and run_inverse_dynamics_model.py (lines 102-104) directly from GitHub and confirmed: camera[0]=dy=pitch, camera[1]=dx=yaw (run_idm.py:103-104); camera_combinations = itertools.product(camera_x, camera_y) with camera_x bound to index 0/pitch (action_mapping.py:136-142,207), so VPT's real joint index = pitch_bin*11+yaw_bin. env_spec.py post-fix (lines 90-99) computes exactly pitch_bin*11+yaw_bin, and the call site (vpt_actions.py:69-72, unchanged by this commit) already passed (pitch-quantized, yaw-quantized) positionally -- so renaming the params + changing the formula correctly fixes the bug. Independently re-ran `python -m minecraft.env_spec` and `python -m minecraft.vpt_actions`; both self-tests pass.",
+   "refs": [
+    "minecraft/env_spec.py:90-99",
+    "minecraft/vpt_actions.py:67-77",
+    "VPT lib/action_mapping.py:120-145,207 (fetched live)",
+    "VPT run_inverse_dynamics_model.py:102-104 (fetched live)"
+   ]
+  },
+  {
+   "claim": "(c) vpt_json int64-truncation restored matching VPT (0/14641 differ, was 57% divergent)",
+   "verdict": "CONFIRMED",
+   "evidence": "Freshly fetched run_inverse_dynamics_model.py verbatim: NOOP_ACTION['camera']=np.array([0,0]) (int, line 62) and json_action_to_env_action re-creates env_action['camera']=np.array([0,0]) (line 88) then assigns camera_action[0]=dy*SCALER / camera_action[1]=dx*SCALER (lines 102-104), which truncates toward zero on int-array element assignment. minecraft/vpt_json.py:33,50,58-59 is now line-for-line identical to this (same KEYBOARD_BUTTON_MAPPING, same >180 guard). Confirmed correct.",
+   "refs": [
+    "minecraft/vpt_json.py:28-66",
+    "VPT run_inverse_dynamics_model.py:17-113 (fetched live)"
+   ]
+  },
+  {
+   "claim": "(c) ingest_contractor adds attack-stuck filter + null-action dropping faithfully per VPT data_loader.py",
+   "verdict": "CONFIRMED",
+   "evidence": "Freshly fetched openai/Video-Pre-Training/data_loader.py:64-108 (data_loader_worker) and compared line-by-line to minecraft/ingest.py:154-177: the attack-stuck detection/removal logic is essentially identical (i==0 check on newButtons==[0], then stuck-until-0-in-newButtons, then strip button 0 while stuck), and -- notably -- VPT's OWN reference loader computes is_null_action BEFORE the hotbar-selection update and only checks/skips null AFTER (data_loader.py:93-108, with an explicit comment acknowledging this ordering), which is exactly what ingest.py does (compute is_null, then update env_a's hotbar, then `if is_null: continue`). What I initially suspected was a bug (scroll-only hotbar-change frames get dropped by the null-check) is in fact a faithful replication of VPT's own reference behavior, not a divergence.",
+   "refs": [
+    "minecraft/ingest.py:154-177",
+    "VPT data_loader.py:64-113 (fetched live)"
+   ]
+  },
+  {
+   "claim": "(c) scroll-wheel hotbar reconstruction (on change) matches VPT",
+   "verdict": "PARTIAL",
+   "evidence": "The mechanism itself (derive hotbar.N from the per-frame 'hotbar' field, fire only on change) matches VPT data_loader.py:99-103 exactly in structure. BUT the initial sentinel differs: minecraft/ingest.py:154 sets `last_hotbar = -1` where VPT's reference sets `last_hotbar = 0` (data_loader.py:72, fetched live). Since Minecraft's default starting hotbar slot is commonly 0, this makes ingest.py spuriously fire `hotbar.1=1` on frame 0 of clips where VPT's reference would NOT (0==0, no change) whenever that frame isn't otherwise null -- a small but real, previously-unflagged divergence from 'faithfully per VPT data_loader.py'.",
+   "refs": [
+    "minecraft/ingest.py:154,171-174",
+    "VPT data_loader.py:72,99-103 (fetched live)"
+   ]
+  },
+  {
+   "claim": "(c) INTER_AREA->INTER_LINEAR fixed per VPT agent.py",
+   "verdict": "CONFIRMED",
+   "evidence": "minecraft/ingest.py:183 now uses cv2.INTER_LINEAR; freshly fetched VPT agent.py:100-102 resize_image() mandates INTER_LINEAR verbatim ('do not resize with any function than INTER_LINEAR'). Exact match.",
+   "refs": [
+    "minecraft/ingest.py:183",
+    "VPT agent.py:100-102 (fetched live)"
+   ]
+  },
+  {
+   "claim": "(c) train_mc Arm-B whitening fit mid-training (post-warmup), fixing the post-hoc-mutation bug",
+   "verdict": "CONFIRMED",
+   "evidence": "train_mc.py:91-110 now fits whitening at `whiten_fit_iter = max(warmup_iters, max_iters//10)` inside the training loop and continues training in whitened space afterward; a hard assertion `assert float(model.head.whitened)==1.0` (train_mc.py:122-123) guards that the saved Arm-B checkpoint is whitened. This directly addresses the prior audit's measured '~100% argmax flip' post-hoc-mutation bug (logs/review_results/audit_minecraft.json). Re-ran `python -m minecraft.recurrent`; both arms' smokes (including the Arm-B whitened-during-training path via the analogous `fit_whitening_` regression guard) pass.",
+   "refs": [
+    "minecraft/train_mc.py:91-123",
+    "minecraft/recurrent.py:91-99,199-205",
+    "logs/review_results/audit_minecraft.json"
+   ]
+  },
+  {
+   "claim": "(d) SlottedMCRecurrentSubstrate: K per-slot GRUCells + soft router + slot tokens, smoke verifies per-slot gradients, wired via use_slots",
+   "verdict": "CONFIRMED",
+   "evidence": "recurrent.py:129-171 implements K nn.GRUCell slots, a sigmoid per-slot router gate (line 168), and slot tokens concatenated into the transformer context (lines 159-160); the docstring (109-127) explicitly admits the per-factor readout is absent and needed for composition, matching the claim. `use_slots` is wired in train_mc.py:37,75,80. Independently re-ran `python -m minecraft.recurrent`: prints 'slotted arm A: ... per-slot-grad>0=True' and 'slotted arm B: ... per-slot-grad>0=True', confirming the assertion `assert all(sg>0 for sg in slot_g)` (recurrent.py:242-245) genuinely holds, not just claimed.",
+   "refs": [
+    "minecraft/recurrent.py:109-248",
+    "minecraft/train_mc.py:37,75,80"
+   ]
+  },
+  {
+   "claim": "(d) SlottedMCRecurrentSubstrate (joint readout) is 'the composition-capable replacement' for the single GRU",
+   "verdict": "REFUTED",
+   "evidence": "The project's own 3-factor toy result -- established days earlier in the SAME session (commits 614f338/e8408ae/bc6c7aa) and written up in REVIEW-2026-06-10.md:397-439 -- shows that slots WITH a joint (non-per-factor) readout ('slots_joint') collapse on the adversarial held-out exactly like a monolithic GRU: 0.951 (diag, scaffolded) -> 0.229 (pair, adversarial), essentially matching single-GRU's 0.888->0.276 (REVIEW §6c table, lines 401-402,413). Since the shipped SlottedMCRecurrentSubstrate uses a joint readout on the action-query hidden (no per-factor structure), by the project's own established evidence it should NOT be expected to compose any better than the single GRU it replaces -- it ships the state-partition scaffolding for a future per-factor-readout experiment, not composition capability itself. The recurrent.py:231 code comment '(the composition-capable replacement)' overstates this.",
+   "refs": [
+    "minecraft/recurrent.py:109-127,231",
+    "REVIEW-2026-06-10.md:390-439"
+   ]
+  },
+  {
+   "claim": "(d) Real-VPT training result: loss 13.9->single-GRU 4.6 / slotted 6.8 @ 250 iters, matched ~89M params",
+   "verdict": "UNCERTAIN",
+   "evidence": "Exhaustive repo search (grep for '13.9', '89M', the surrounding logs/ tree, and git log for any committed log/JSON with these values) found NO artifact backing this number anywhere except the prose of REVIEW-2026-06-10.md:592-606 itself -- unlike claims (a) and (b), which have exact-matching committed JSON/log files. This is the same 'recorded but unverifiable' pattern the original independent review flagged for the Crafter gate CSVs (REVIEW-2026-06-10.md:138-140). Additionally, REVIEW §6g's own text discloses this run used 'the pre-§6e pipeline labels (camera-transpose etc.)' -- i.e. the run predates or did not use the fixes verified under claim (c), so it also does not demonstrate the fixed pipeline training end-to-end.",
+   "refs": [
+    "REVIEW-2026-06-10.md:592-606",
+    "REVIEW-2026-06-10.md:138-140 (analogous prior unverifiable-artifact pattern)"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "Living pilot (b) mislabels behavior-cloning of a hand-coded scripted policy as 'emergent avoid-death'; uses no LLM at all",
+   "severity": "high",
+   "detail": "living_metrics.py's 'BC' policy is a from-scratch nn.Linear+GRU+Linear net cloning proto/livinggrid.py's `forager_policy`, which explicitly hard-codes 'turn away from lava/wall' and 'steer toward visible food when hungry'. The clone surviving is the expected result of successful imitation learning of an already-survival-competent teacher, not evidence of an emergent disposition. BC's own survival (127) is lower than its teacher's (~134-135), consistent with lossy cloning rather than discovery. This experiment has zero connection to the project's core thesis (pretrained LLM as action substrate) despite being billed as 'the untouched core objective' / 'first experiment touching the open-ended/living objective'.",
+   "refs": [
+    "proto/livinggrid.py:117-137",
+    "proto/living_metrics.py:1-19,36-56",
+    "logs/living_pilot.log:2-4"
+   ]
+  },
+  {
+   "title": "SlottedMCRecurrentSubstrate ships without the per-factor readout the project's own evidence says is necessary for composition",
+   "severity": "medium",
+   "detail": "REVIEW-2026-06-10.md §6c (same session) shows slots+joint-readout ('slots_joint') collapses on adversarial held-out just like a monolithic GRU (0.951->0.229 vs single 0.888->0.276), while only per-factor readout (hard_slots) stays robust (0.566). The shipped MC substrate uses a joint readout with no per-factor structure, so calling it 'the composition-capable replacement' (recurrent.py:231) overstates what this specific configuration delivers by the project's own established science; it is scaffolding for a not-yet-run experiment.",
+   "refs": [
+    "minecraft/recurrent.py:109-127,231",
+    "REVIEW-2026-06-10.md:397-439"
+   ]
+  },
+  {
+   "title": "Move 4's real-VPT loss comparison (13.9->4.6/6.8) has no artifact in the repo and used pre-fix pipeline labels",
+   "severity": "medium",
+   "detail": "No log or JSON file anywhere in the repo backs these numbers (unlike claims a/b, which have exact-matching artifacts) -- the same 'recorded but unverifiable' pattern flagged in the original independent review for the Crafter gate CSVs. REVIEW §6g additionally self-discloses the run used pre-§6e (pre-fix) pipeline labels, so it does not validate the claim (c) fixes end-to-end even if the raw numbers existed.",
+   "refs": [
+    "REVIEW-2026-06-10.md:592-606"
+   ]
+  },
+  {
+   "title": "pt-diag headline numbers (seen 0.78/held 0.76) are pooled across 6 runs (3 seeds x 2 loss-weighting configs), not literally '3 seeds'",
+   "severity": "low",
+   "detail": "The exact table values only reproduce as the mean of 3 unweighted + 3 none-downweighted ('_bal') seed runs (verified by hand: 0.78005/0.76383). The 'robust to rebalancing' claim reuses the same 3 balanced runs already folded into the headline, so it is not fully independent corroboration, though the underlying qualitative finding (pt>>sc, sc=0.00 everywhere) is solid.",
+   "refs": [
+    "logs/lang_compgrid3_lmhead_results/pt-diag_s0.json",
+    "logs/lang_compgrid3_lmhead_results/pt-diag_s0_bal.json",
+    "REVIEW-2026-06-10.md:556-590"
+   ]
+  },
+  {
+   "title": "ingest.py's scroll-hotbar reconstruction initializes last_hotbar=-1 vs VPT's last_hotbar=0",
+   "severity": "low",
+   "detail": "Causes a spurious hotbar.1 action label on the first frame of every ingested clip whenever the true starting hotbar slot is 0 (the common default) and that frame is not otherwise dropped as null -- a small, previously-unflagged divergence from VPT's reference loader, verified by fetching data_loader.py live.",
+   "refs": [
+    "minecraft/ingest.py:154",
+    "VPT data_loader.py:72,99-103 (fetched live)"
+   ]
+  },
+  {
+   "title": "living_metrics.py's scrambledBC docstring mischaracterizes what the ablation removes",
+   "severity": "low",
+   "detail": "The comment claims a fixed input-feature permutation reduces the policy 'to the marginal action distribution', but a bijective permutation into a fully-connected Linear encoder preserves full representational capacity -- the observed scrambledBC survival deficit (62-76 vs BC 127) more plausibly reflects optimization-path differences than an information-theoretic ablation. Does not affect the pre-registered H1/H2 pass/fail verdicts, which correctly use the separately-implemented `random`/`marginal` controls instead.",
+   "refs": [
+    "proto/living_metrics.py:73-76,100-106"
+   ]
+  }
+ ],
+ "notes": "Methodology: read all named files; cross-checked every numeric claim against committed JSON/log artifacts where they exist; independently re-ran env_spec.py, vpt_actions.py, and recurrent.py self-tests/smokes locally (all pass, matching claimed behavior). Went beyond the requested scope by fetching the live openai/Video-Pre-Training source (action_mapping.py, actions.py, run_inverse_dynamics_model.py, data_loader.py, agent.py) directly from GitHub to independently verify the MC pipeline fixes against ground truth rather than relying solely on the prior in-repo audit's characterization -- this both confirmed several fixes with high confidence and overturned one of my own initial suspicions (the null-drop/hotbar-reconstruction ordering in ingest.py, which turns out to faithfully replicate a real VPT quirk, not a bug) while surfacing one new, smaller divergence (last_hotbar init value).\n\nOverall picture: the MC pipeline fixes (c) are the most solid of the four claim clusters -- mostly genuine and independently verified against live reference source, with one new minor divergence found. Pillar-1 (a) is a real, reproducible pt>>sc gap with no leak, but the headline table quietly pools two different experimental configs under a '3 seeds' label. The two most consequential findings, most relevant to the author's stated suspicion of thesis drift, are: (b) the living-metrics pilot is not actually an LLM experiment at all and its 'emergent avoid-death' framing conflates ordinary behavior-cloning fidelity with emergence; and (d) the 'big move 3' slotted substrate is shipped in a configuration that the project's own contemporaneous toy science says will NOT compose, undercutting its 'composition-capable replacement' framing, while the specific real-VPT numbers used to justify it are unverifiable from repo artifacts."
+}

@@ -1,0 +1,100 @@
+{
+ "verdicts": [
+  {
+   "claim": "(a) Held-out-order law: diag/pair held-out sets are implemented as described (diag = c==(a+b)%3, full pairwise scaffold, 9/27 held out; pair = all (0,0,*), only the (f1,f2)=(0,0) pair missing, 3/27 held out), and the quoted numbers (single 0.888->0.276, slots_joint 0.951->0.229, hard_slots pair 0.566 most robust, collapse localized to f1/f2 with f3~0.96-0.99) match the committed JSONs.",
+   "verdict": "CONFIRMED",
+   "evidence": "proto/compgrid3.py:47-51 defines HELDOUT_SETS exactly as described; a runtime self-check (proto/compgrid3.py __main__, lines 184-202) asserts and prints 'coverage OK: all values + all pairs appear in training' for diag, and a manual coverage probe on 'pair' confirmed 8/9 (f1,f2) pairs present (only (0,0) missing) while (f1,f3) and (f2,f3) pairs are fully covered (9/9) and all per-factor values are covered (0,1,2). Recomputing 3-seed averages from every JSON in logs/compgrid3_results/ (single, slots_joint, single_factored, hard_slots, x diag/pair, x seeds 0-2, plus the st8000 reruns) reproduced every number in REVIEW-2026-06-10.md's §6c table exactly to 2-3 decimals, including per-factor f1/f2/f3 breakdowns and the localized-collapse pattern (broken f1/f2 fall to ~0.5-0.7 while covered f3 stays ~0.96-1.0).",
+   "refs": [
+    "proto/compgrid3.py:39-51",
+    "proto/compgrid3.py:184-202",
+    "proto/disentangle3.py:1-51",
+    "logs/compgrid3_results/single_s0_h96.json",
+    "logs/compgrid3_results/single_s0_h96_pair.json",
+    "logs/compgrid3_results/slots_joint_s0_h96_pair.json",
+    "logs/compgrid3_results/hard_slots_s0_h96_pair.json",
+    "REVIEW-2026-06-10.md:397-439"
+   ]
+  },
+  {
+   "claim": "(b) Lang-CompGrid (GPT-2): eval is leak-free by causal-mask construction, and sc-factored 0.997/0.002 (2-factor adversarial), 3-factor sc-factored diag 0.626->pair 0.099 match the JSONs.",
+   "verdict": "CONFIRMED",
+   "evidence": "In both proto/lang_compgrid.py:120-127 and proto/lang_compgrid3.py:84-92, act_pos is recorded as len(seq) BEFORE the action token is appended, so h[r,ap] is the hidden at the action-token position itself; the step's own outcome tokens are appended strictly after (positions ap+1..ap+2/3). GPT-2 uses standard causal self-attention, so h[r,ap] structurally cannot attend to those later positions -- leak-freedom holds by architecture, not merely by empirical luck. Recomputed 3-seed averages for sc-factored/sc-joint/pt-factored/pt-joint on the 2-factor adversarial (logs/lang_compgrid_results/*_s{0,1,2}.json) gave seen/held/cross exactly matching REVIEW §6d's table (sc-factored 0.997/0.002, sc-joint 1.000/0.000, pt-factored 0.807/0.000, pt-joint 0.229/0.077, with cross f1/f2 all matching to 2 decimals). 2-seed averages for the 3-factor cells (logs/lang_compgrid3_results/*_s{0,1}.json) also matched exactly: sc-factored diag 0.979->0.626, pair 0.939->0.099 (f1/f2/f3 0.37/0.67/0.95); sc-joint, pt-factored, pt-joint rows all matched too.",
+   "refs": [
+    "proto/lang_compgrid.py:116-131",
+    "proto/lang_compgrid.py:259-281",
+    "proto/lang_compgrid3.py:81-96",
+    "proto/lang_compgrid3.py:173-193",
+    "logs/lang_compgrid_results/sc-factored_s0.json",
+    "logs/lang_compgrid3_results/sc-factored-diag_s0.json",
+    "logs/lang_compgrid3_results/sc-factored-pair_s0.json",
+    "REVIEW-2026-06-10.md:458-484"
+   ]
+  },
+  {
+   "claim": "(c) The retraction (a797063): 'pretrained is a handicap' withdrawn because Lang-CompGrid used a fresh readout head + non-anchored tokens + rich data, vs LangLatentGrid's win via the tied LM head + low data.",
+   "verdict": "CONFIRMED",
+   "evidence": "proto/lang_compgrid.py:96-100 defines self.head_f1/head_f2 as fresh randomly-initialized nn.Linear layers, structurally disconnected from the trunk's embedding/LM-head matrix; new tokens are added via plain resize_token_embeddings (proto/lang_compgrid.py:79, comment 'mean-resizing keeps new tokens in-region') with no per-word anchor initialization. By contrast proto/langgrid.py:82-123 explicitly anchors new-token embedding rows at pretrained word-embedding vectors of their English names (_anchor_vec, lines 77-79, 100-102) and proto/langgrid.py:212,255 read predictions via GPT2LMHeadModel's .logits, i.e. the tied LM head (shares weights with the anchored input embeddings) -- exactly the mechanism the retraction says was removed. Data-regime: lang_compgrid.py:59 uses EPISODES=800 ('rich'), while REVIEW §6b (lines 351-362) shows LangLatentGrid's pretrained win was specific to the 25-episode 'low-data' regime, not the 400-episode 'rich' regime (which 'saturates, no discrimination'). Git commit 8b043b4 contains the exact retracted phrase ('pretrained underfits synthetic-token tasks at every lr tried'); commit a797063 withdraws it ('only 2 LRs run') and its diff adds the exact 'guard zero-supervised-step batches' fix described in REVIEW §6e, matching proto/lang_compgrid.py and lang_compgrid3.py's current zero-rows guards. One caveat found: REVIEW §6e's supporting quote 'pt-rand-none_low 0.954 vs sc 0.189' (line 546-547) is the single most favorable seed pair (seed 0 only); the 3-seed average is a more modest 0.561 vs 0.217 (logs/langgrid_results/pt-rand-none_s{0,1,2}_low.json, sc-rand-none_s{0,1,2}_low.json), and the same pt-rand-none cell's own AUC metric elsewhere in the same review is 0.481 (REVIEW:358) -- the direction holds but the cited numbers overstate it.",
+   "refs": [
+    "proto/lang_compgrid.py:67-113",
+    "proto/langgrid.py:77-123",
+    "proto/langgrid.py:211-212,254-256",
+    "REVIEW-2026-06-10.md:494-521",
+    "REVIEW-2026-06-10.md:351-362",
+    "REVIEW-2026-06-10.md:546-547",
+    "logs/langgrid_results/pt-rand-none_s0_low.json",
+    "logs/langgrid_results/sc-rand-none_s0_low.json"
+   ]
+  },
+  {
+   "claim": "(d) 'Composition's necessity is governed by held-out novelty order relative to training coverage, not factor count' -- supported by the three data points (2-factor adversarial single 0.116, 3-factor pair single 0.276, 3-factor diag single 0.888).",
+   "verdict": "PARTIAL",
+   "evidence": "The strongest, cleanest evidence is the matched-world 3-factor diag-vs-pair A/B alone (same architecture, same budget, only held-out order changes: single 0.888->0.276, slots_joint 0.951->0.229) -- this is well-controlled and reproduces the direction cleanly. But the 'three points bracket it' framing (REVIEW:419-426) also folds in the 2-factor Latin-square result (single 0.116) as a third point on the same 'order' axis, and that construction differs from the 3-factor 'pair' heldout in a second, uncontrolled way: the SAME review's own pre-session-4 audit (§2, items 7/9, lines 67-70) already established that the 2-factor Latin-square derangement makes the training joint-prior itself adversarial ('a head reproducing the training joint prior scores ~0 on held-out joint'), whereas the 3-factor 'pair' heldout (verified above: a simple coordinate-slice omission where 8/9 (f1,f2) pairs and all individual factor values remain covered) has no such anti-correlated-prior trap. REVIEW:425-426 half-concedes this ('the original 0.11 was the maximally-adversarial corner, not a universal law') but doesn't reconcile it with treating 0.116 as a clean bracket point. Held-out-set size is also uncontrolled across the three points (2-factor 3/9=33%, 3-factor pair 3/27=11%, 3-factor diag 9/27=33%) -- though checking this: diag matches the 2-factor set's 33% size yet composes fine (0.888), which argues against pure set-size being the driver and is consistent with the order-based story, just not as cleanly isolated as the 'three points bracket it' language implies.",
+   "refs": [
+    "REVIEW-2026-06-10.md:419-426",
+    "REVIEW-2026-06-10.md:60-70",
+    "proto/compgrid.py:35-46",
+    "proto/compgrid3.py:47-51"
+   ]
+  }
+ ],
+ "major_findings": [
+  {
+   "title": "Session 4-5 mechanical numbers check out with unusual precision -- no fabrication found",
+   "severity": "low",
+   "detail": "Every number quoted in REVIEW-2026-06-10.md §6c/§6d (compgrid3 diag/pair table across single/slots_joint/single_factored/hard_slots, the st8000 rerun, and the 2-factor/3-factor lang_compgrid tables) was independently recomputed from the raw per-seed committed JSONs and matched the review's rounded figures exactly, including subtle per-factor (f1/f2/f3) breakdowns. This is a positive finding worth surfacing precisely because the task framing warned to treat claims as guilty until proven innocent: on the specific mechanical axis asked about (do the numbers match the code and the logs), sessions 4-5's compgrid3/lang_compgrid work is unusually clean and honestly reported, in contrast to the project's documented history of overturning its own headlines elsewhere.",
+   "refs": [
+    "logs/compgrid3_results/*",
+    "logs/lang_compgrid_results/*",
+    "logs/lang_compgrid3_results/*",
+    "REVIEW-2026-06-10.md:397-484"
+   ]
+  },
+  {
+   "title": "The '§6e anchoring-isn't-the-driver' supporting quote cherry-picks the single best seed",
+   "severity": "medium",
+   "detail": "REVIEW-2026-06-10.md:546-547 justifies 'anchoring is not the main driver of §6b's pretrained win' with 'pt-rand-none_low 0.954 vs sc 0.189' -- confirmed to be exactly seed-0's use_post for each. Seeds 1-2 of pt-rand-none are 0.431 and 0.298 (not near 0.95); the true 3-seed average is 0.561 (pt) vs 0.217 (sc), and the same cell's own AUC metric reported elsewhere in the same document (§6b table, line 358) is 0.481. The directional claim survives on the full data (pt still clearly beats sc even unanchored), but the specific numbers used to argue it are the most favorable single-seed comparison available, not the paper's own aggregate statistic -- a real, if modest, instance of the project's pattern of overselling a headline number.",
+   "refs": [
+    "REVIEW-2026-06-10.md:546-547",
+    "REVIEW-2026-06-10.md:351-362",
+    "logs/langgrid_results/pt-rand-none_s0_low.json",
+    "logs/langgrid_results/pt-rand-none_s1_low.json",
+    "logs/langgrid_results/pt-rand-none_s2_low.json",
+    "logs/langgrid_results/sc-rand-none_s0_low.json",
+    "logs/langgrid_results/sc-rand-none_s1_low.json",
+    "logs/langgrid_results/sc-rand-none_s2_low.json"
+   ]
+  },
+  {
+   "title": "The 'three-point bracket' for claim (d) conflates held-out novelty ORDER with a separate, previously-flagged adversarial-prior construction",
+   "severity": "medium",
+   "detail": "The 2-factor Latin-square held-out (single 0.116) used to bracket one end of the 'order' spectrum was already characterized, earlier in the SAME review document (pre-session-4, §2 items 7/9, lines 67-70), as adversarial in a way that goes beyond mere novelty order: the derangement construction makes the training joint-prior itself point away from the correct held-out answer. The 3-factor 'pair' held-out (verified by direct computation: only the (f1,f2)=(0,0) 2-way pair is missing; 8/9 pairs, all individual values, and all (f1,f3)/(f2,f3) pairs remain fully covered) has no equivalent anti-correlated-prior structure. Treating 0.116 (2-factor) -> 0.276 (3-factor pair) -> 0.888 (3-factor diag) as three points on one clean 'novelty-order' axis therefore overstates how isolated the manipulation is; the review's own hedge ('the original 0.11 was the maximally-adversarial corner, not a universal law', line 425-426) tacitly acknowledges this without fully reconciling it with the bracket framing. The core directional finding (per-factor readout is held-out-order-robust; monolithic/joint-head performance depends on lower-order scaffold) is nonetheless solidly supported by the cleanly-matched 3-factor diag-vs-pair A/B alone.",
+   "refs": [
+    "REVIEW-2026-06-10.md:419-426",
+    "REVIEW-2026-06-10.md:60-70",
+    "proto/compgrid.py:44-46",
+    "proto/compgrid3.py:47-51"
+   ]
+  }
+ ],
+ "notes": "Scope: verified claims (a)-(d) as specified, focused on proto/compgrid3.py, disentangle3.py, lang_compgrid.py, lang_compgrid3.py, langgrid.py, REVIEW-2026-06-10.md §6c-6e, the committed JSONs in logs/compgrid3_results/, logs/lang_compgrid_results/, logs/lang_compgrid3_results/, logs/langgrid_results/, and commits e42dfc5, 847cbda, 8b043b4, bc6c7aa, a797063. Did not extend into §6f (the FAIR pretrained test / lang_compgrid3_lmhead.py) since that is session-6+ work outside the session-4-5 scope requested, though its existence and file naming (logs/lang_compgrid3_lmhead_results/) is consistent with the retraction's stated follow-up plan. All raw JSON values were recomputed directly with python -c one-liners rather than trusted from the review text, so the CONFIRMED verdicts reflect independent arithmetic, not just re-reading the document's own claims. No evidence of fabricated numbers, mismatched held-out set implementations, or eval leakage was found anywhere in the session 4-5 scope; the two issues raised (cherry-picked seed comparison, conflated adversariality in the 'three-point bracket') are real but moderate, and do not overturn the headline directional findings.</parameter>\n</invoke>\n"
+}

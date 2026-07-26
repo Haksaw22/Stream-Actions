@@ -1,0 +1,55 @@
+[resume] slots_joint seed 0 hidden 96: collecting data ...
+  disent[slots_joint] it 1000/4000 mse 0.0005
+  disent[slots_joint] it 2000/4000 mse 0.0002
+  disent[slots_joint] it 3000/4000 mse 0.0001
+  disent[slots_joint] it 4000/4000 mse 0.0000
+[resume] DONE slots_joint seed 0 h96: cross 0.646/0.781 JOINT seen 0.862 HELD-OUT 0.167 (3439.0s)
+[resume] slots_joint seed 1 hidden 96: collecting data ...
+  disent[slots_joint] it 1000/4000 mse 0.0007
+  disent[slots_joint] it 2000/4000 mse 0.0001
+  disent[slots_joint] it 3000/4000 mse 0.0001
+  disent[slots_joint] it 4000/4000 mse 0.0000
+[resume] DONE slots_joint seed 1 h96: cross 0.806/0.631 JOINT seen 0.938 HELD-OUT 0.03 (1338.8s)
+[resume] slots_joint seed 2 hidden 96: collecting data ...
+  disent[slots_joint] it 1000/4000 mse 0.0007
+  disent[slots_joint] it 2000/4000 mse 0.0002
+  disent[slots_joint] it 3000/4000 mse 0.0002
+  disent[slots_joint] it 4000/4000 mse 0.0001
+[resume] DONE slots_joint seed 2 h96: cross 0.714/0.636 JOINT seen 0.949 HELD-OUT 0.049 (1105.4s)
+[resume] slots_compete seed 0 hidden 96: collecting data ...
+  disent[slots_compete] it 1000/4000 mse 0.0007
+  disent[slots_compete] it 2000/4000 mse 0.0004
+  disent[slots_compete] it 3000/4000 mse 0.0001
+  disent[slots_compete] it 4000/4000 mse 0.0000
+[resume] DONE slots_compete seed 0 h96: cross 0.565/0.555 JOINT seen 0.862 HELD-OUT 0.014 (1921.1s)
+[resume] slots_compete seed 1 hidden 96: collecting data ...
+  disent[slots_compete] it 1000/4000 mse 0.0006
+  disent[slots_compete] it 2000/4000 mse 0.0001
+  disent[slots_compete] it 3000/4000 mse 0.0000
+  disent[slots_compete] it 4000/4000 mse 0.0000
+[resume] DONE slots_compete seed 1 h96: cross 0.614/0.594 JOINT seen 0.859 HELD-OUT 0.015 (2319.8s)
+[resume] slots_compete seed 2 hidden 96: collecting data ...
+  disent[slots_compete] it 1000/4000 mse 0.0005
+  disent[slots_compete] it 2000/4000 mse 0.0002
+  disent[slots_compete] it 3000/4000 mse 0.0002
+  disent[slots_compete] it 4000/4000 mse 0.0001
+[resume] DONE slots_compete seed 2 h96: cross 0.628/0.59 JOINT seen 0.957 HELD-OUT 0.025 (6242.9s)
+[resume] single seed 0 hidden 192: collecting data ...
+  disent[single] it 1000/4000 mse 0.0002
+  disent[single] it 2000/4000 mse 0.0001
+  disent[single] it 3000/4000 mse 0.0005
+  disent[single] it 4000/4000 mse 0.0000
+[resume] DONE single seed 0 h192: cross 0.782/0.693 JOINT seen 0.954 HELD-OUT 0.275 (513.7s)
+[resume] single seed 1 hidden 192: collecting data ...
+  disent[single] it 1000/4000 mse 0.0003
+  disent[single] it 2000/4000 mse 0.0001
+  disent[single] it 3000/4000 mse 0.0001
+  disent[single] it 4000/4000 mse 0.0000
+[resume] DONE single seed 1 h192: cross 0.718/0.737 JOINT seen 0.961 HELD-OUT 0.304 (420.4s)
+[resume] single seed 2 hidden 192: collecting data ...
+  disent[single] it 1000/4000 mse 0.0003
+  disent[single] it 2000/4000 mse 0.0002
+  disent[single] it 3000/4000 mse 0.0002
+  disent[single] it 4000/4000 mse 0.0000
+[resume] DONE single seed 2 h192: cross 0.833/0.743 JOINT seen 0.991 HELD-OUT 0.377 (468.5s)
+[resume] ALL COMBOS IN ARGLIST COMPLETE

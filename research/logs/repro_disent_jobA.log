@@ -1,0 +1,37 @@
+[resume] single seed 0 hidden 96: collecting data ...
+  disent[single] it 1000/4000 mse 0.0009
+  disent[single] it 2000/4000 mse 0.0002
+  disent[single] it 3000/4000 mse 0.0002
+  disent[single] it 4000/4000 mse 0.0000
+[resume] DONE single seed 0 h96: cross 0.722/0.64 JOINT seen 0.963 HELD-OUT 0.101 (1450.2s)
+[resume] single seed 1 hidden 96: collecting data ...
+  disent[single] it 1000/4000 mse 0.0008
+  disent[single] it 2000/4000 mse 0.0002
+  disent[single] it 3000/4000 mse 0.0001
+  disent[single] it 4000/4000 mse 0.0000
+[resume] DONE single seed 1 h96: cross 0.713/0.684 JOINT seen 0.922 HELD-OUT 0.156 (1234.4s)
+[resume] single seed 2 hidden 96: collecting data ...
+  disent[single] it 1000/4000 mse 0.0010
+  disent[single] it 2000/4000 mse 0.0003
+  disent[single] it 3000/4000 mse 0.0003
+  disent[single] it 4000/4000 mse 0.0000
+[resume] DONE single seed 2 h96: cross 0.731/0.635 JOINT seen 0.957 HELD-OUT 0.09 (659.8s)
+[resume] split_readout seed 0 hidden 96: collecting data ...
+  disent[split_readout] it 1000/4000 mse 0.0044
+  disent[split_readout] it 2000/4000 mse 0.0025
+  disent[split_readout] it 3000/4000 mse 0.0016
+  disent[split_readout] it 4000/4000 mse 0.0008
+[resume] DONE split_readout seed 0 h96: cross 0.882/0.819 JOINT seen 0.771 HELD-OUT 0.065 (453.3s)
+[resume] split_readout seed 1 hidden 96: collecting data ...
+  disent[split_readout] it 1000/4000 mse 0.0054
+  disent[split_readout] it 2000/4000 mse 0.0029
+  disent[split_readout] it 3000/4000 mse 0.0013
+  disent[split_readout] it 4000/4000 mse 0.0013
+[resume] DONE split_readout seed 1 h96: cross 0.865/0.93 JOINT seen 0.781 HELD-OUT 0.007 (459.7s)
+[resume] split_readout seed 2 hidden 96: collecting data ...
+  disent[split_readout] it 1000/4000 mse 0.0055
+  disent[split_readout] it 2000/4000 mse 0.0039
+  disent[split_readout] it 3000/4000 mse 0.0021
+  disent[split_readout] it 4000/4000 mse 0.0018
+[resume] DONE split_readout seed 2 h96: cross 0.831/0.93 JOINT seen 0.872 HELD-OUT 0.115 (488.3s)
+[resume] ALL COMBOS IN ARGLIST COMPLETE

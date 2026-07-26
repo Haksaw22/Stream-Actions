@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 5920.32it/s]
+<repo-root>\proto\latent_merge_stream.py:157: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:839.)
+  print(f"  ground[{it+1}/{steps}] caption-CE {float(loss):.3f}", flush=True)
+  ground[200/200] caption-CE 0.425
+[pt] sensibility: lava-avoid gap 0.003 (fwd lava 0.024 vs open 0.027); eat gap 0.353 (eat hungry+food 0.431 vs 0.078)
+[pt] carry-inert diagnostic: mean-KL(stream||single) 1.1831 argmax-disagree 0.782 over 861 steps (~0 => running latent is INERT, streaming adds nothing)
+[pt/soft] survival: STREAM 20 (iqm 20) | single 20 | forager 72 | random 20  (horizon 90)
+[pt/soft] stream-vs-single IQM gap +0.0 (perm p 1.000); H1 stream>random False; H3 False
+[pt/soft] DONE (460.4s) -> logs/latent_merge_stream_results/pt.json
